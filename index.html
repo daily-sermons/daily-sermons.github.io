@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-v="2027-01-01-15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://archive.org https://*.archive.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Daily Sermon Listener</title>
@@ -12,9 +12,8 @@
 <div class="v" id="v-today"><header class="art" id="art"><img class="jesus" src="images/jesus.jpg" width="368" height="333" alt="Painting of Jesus Christ"><img class="bible" src="images/bible.jpg" width="493" height="440" alt="An open Bible with gilt-edged pages on a wooden table"><p><span id="tdate"></span><span id="tday"></span></p></header>
 <figure class="verse"><blockquote id="vt">I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption><span id="vr">1 John 2:14</span><button id="vshare">Share</button></figcaption></figure>
 <div id="note" hidden><div class="in row"><span id="notet"></span><button id="noteb"></button></div></div>
-<main class="in view"><h1>Today</h1><div id="rd"></div><div id="sd"></div><button class="late" id="carry" hidden>Fallen behind? Carry on from today</button>
+<main class="in view"><h1>Today</h1><div class="also"><button class="ch" id="mopen"><span>Verse to memorise</span><small id="mnow"></small></button><button class="ch" id="propen"><span>Prayer list</span><small id="prnow"></small></button></div><div id="rd"></div><div id="sd"></div><button class="late" id="carry" hidden>Fallen behind? Carry on from today</button>
 <div class="two"><a class="btn go" id="tlisten" target="_blank" rel="noopener">Listen</a><button id="topen">Write my summary</button></div>
-<div class="also"><button class="ch" id="mopen"><span>Verse to memorise</span><small id="mnow"></small></button><button class="ch" id="propen"><span>Prayer list</span><small id="prnow"></small></button></div>
 <h3>This week</h3><u class="meter" id="pu" role="img"><i id="pi"></i></u><p id="pg"></p></main></div>
 <div class="v" id="v-sermons" hidden><header class="cover pic"><img src="images/branham.jpg" width="480" height="500" alt="Brother William Branham in profile, with a streak of light above him"><div class="in"><h1>Sermons</h1><p>Brother William Branham</p></div></header><main class="in view">
 <div class="tools"><input id="q" type="search" placeholder="Search title, place, date or notes" aria-label="Search sermons"><select id="f" aria-label="Show"><option value="all">All sermons</option><option value="todo">Still to hear</option><option value="done">Listened</option><option value="sum">With my summary</option><option value="fav">Favourites</option></select><button id="add">Add sermons</button></div>
@@ -36,7 +35,7 @@
 <p style="margin-bottom:10px">The recordings and sermon texts belong to Voice of God Recordings. This app holds only titles, dates, places and lengths, and links to where the sermons are published on <a href="https://branham.org/" target="_blank" rel="noopener">branham.org</a>.</p>
 <p style="margin-bottom:10px">The Bible is read by volunteers of <a href="https://librivox.org/" target="_blank" rel="noopener">LibriVox</a>, in the public domain, and plays from archive.org.</p>
 <p style="margin-bottom:10px">The photographs of Brother Branham and of the cloud belong to their owners and are not the work of this app. An owner who would like one credited or removed can <a href="https://github.com/daily-sermons/daily-sermons.github.io/issues" target="_blank" rel="noopener">ask here</a>.</p>
-<p>There is no account. Your ticks, notes and prayers stay on your device and are not sent to anyone. A backup file holds all of them, prayers too, so keep it somewhere private.</p></section></main></div>
+<p>There is no account. Your ticks, notes and prayers stay on your device and are not sent to anyone. A backup file holds all of them, prayers too, so keep it somewhere private.</p><p class="hint" id="ver" style="margin-top:10px"></p></section></main></div>
 <nav aria-label="Main"><a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Today</a><a href="#sermons"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>Sermons</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9"/></svg>Progress</a><a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav>
 
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h3 id="dt"></h3><p id="dd"></p></div><button id="dx">Close</button></div><div class="db">

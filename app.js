@@ -1,4 +1,9 @@
 {
+// An update can arrive while the page is opening, which would join an old page to this newer script.
+// The page carries the same version; when they differ, open once more so that both are new.
+const V="2027-01-01-15";let again=false;
+if(document.documentElement.dataset.v!==V){try{again=sessionStorage.getItem("again")!==V;sessionStorage.setItem("again",V)}catch(e){}}
+if(again){location.reload();throw new Error("opening the new version")}
 const DAN=["61-0730M","61-0730E","61-0806"],AGES=["60-1204M","60-1204E","60-1205","60-1206","60-1207","60-1208","60-1209","60-1210","60-1211E"],SEALS=["63-0317M","63-0317E","63-0318","63-0319","63-0320","63-0321","63-0322","63-0323","63-0324M","63-0324E"];
 const REV=["60-1231","61-0101","61-0108","61-0611","61-0618"],HEB=["57-0821","57-0825M","57-0825E","57-0828","57-0901M","57-0901E","57-0908M","57-0908E","57-0915M","57-0915E","57-0922E","57-0925","57-1002","57-1006"];
 const SETS={"The Seven Church Ages":AGES,"Revelation, Chapters Four and Five":REV,"Daniel's Seventy Weeks":DAN,"The Seven Seals":SEALS,"The Book of Hebrews":HEB};
@@ -370,6 +375,7 @@ $("vshare").onclick=async()=>{const t=$("vt").textContent,r=$("vr").textContent;
 $("vgo").onclick=async()=>{try{await navigator.share({files:[shot]});$("vdl").close()}catch(e){if(e.name!="AbortError")$("vst").textContent="Sharing did not open. Save the picture, then send it."}};
 $("vsave").onclick=async()=>{try{await local.save({filename:shot.name,data:shot});$("vst").textContent="The picture is saved."}catch(e){if(e.name!="AbortError")$("vst").textContent="The picture was not saved. Press and hold it instead."}};$("vx").onclick=()=>$("vdl").close();
 
+$("ver").textContent="Version "+V;
 let seen=day();setInterval(()=>{if(day()!==seen){seen=day();draw()}},60000);
 
 // sharing: a plain message the person can edit; it never holds summaries or notes

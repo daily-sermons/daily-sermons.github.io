@@ -14,7 +14,7 @@ https://daily-sermons.github.io/ is served by GitHub Pages from the main branch.
 
 ## Changing the app
 
-There is no build step. After changing any file, also change `VERSION` at the top of `sw.js`, or people who already use the app will not get the change.
+There is no build step. After changing any file, also change the version in three places (`VERSION` at the top of `sw.js`, `V` at the top of `app.js`, and `data-v` at the top of `index.html`), or people who already use the app will not get the change.
 
 | File | What it holds |
 | --- | --- |
