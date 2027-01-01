@@ -20,6 +20,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}textarea.sm{min-height
 /* covers */
 .art{position:relative;background:#1f1d1c;color:#fff;height:calc(210px + env(safe-area-inset-top));overflow:hidden}
 .art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.art:not(.turn) .jesus,.art.turn .bible{display:none}
+.art .jesus{width:auto;height:calc(100% - env(safe-area-inset-top));margin:env(safe-area-inset-top) 0 0 auto}
+.art.turn::before{content:"";position:absolute;z-index:1;right:0;top:0;bottom:0;width:236px;background:linear-gradient(90deg,#1f1d1c 2%,#1f1d1c00 45%)}
 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#1f1d1ce0,#1f1d1c00 42%)}
 .art p{position:absolute;left:22px;right:22px;top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;font-weight:600;z-index:1;font-size:19px}
 .verse{margin:0;background:var(--cover);color:#fff;border-bottom:4px solid var(--gilt);padding:14px max(22px,calc(50% - 358px)) 16px;font-size:18px;line-height:1.4}.verse blockquote{margin:0;text-wrap:pretty}.verse .long{font-size:16px}.verse figcaption{color:#d9b665;font-weight:600;margin-top:4px}
@@ -68,5 +71,5 @@ nav a{display:block;text-align:center;font-size:15px;line-height:1.2;color:var(-
 nav svg{display:block;width:26px;height:26px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav a[aria-current]{color:var(--act);font-weight:700}
 @media(max-width:480px){.place{grid-template-columns:1fr 1fr}.place button{grid-column:1/-1}}
-@media(min-width:620px){.art img{width:520px;margin-left:auto}.art::after{background:linear-gradient(90deg,#1f1d1c calc(100% - 520px),#1f1d1c00 calc(100% - 300px))}}
+@media(min-width:620px){.art .bible{width:520px;margin-left:auto}.art:not(.turn)::after{background:linear-gradient(90deg,#1f1d1c calc(100% - 520px),#1f1d1c00 calc(100% - 300px))}}
 @media(min-width:900px){#mini{left:190px;bottom:0}body{padding:0 0 0 190px}nav{top:0;right:auto;width:190px;border-top:0;border-right:1.5px solid var(--line);align-content:start;grid-template-columns:1fr;gap:6px;padding:26px 12px}nav a{display:flex;gap:12px;align-items:center;font-size:18px;padding:10px 12px}nav svg{margin:0}.days{grid-template-columns:repeat(14,1fr)}.days div{font-size:13px}}

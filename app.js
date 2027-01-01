@@ -58,8 +58,11 @@ function week(L,H){const P=plan(),dow=(new Date().getDay()+6)%7;
 const meta=s=>[s.d?"Day "+s.d:"",s.p,s.m?s.m+" min":""].filter(Boolean).join(" · ");
 
 // a verse for the youths each day, in order from 1 January 2027; the same one for everybody
-let VERSES=[];function verse(){if(!VERSES.length)return;const t=new Date(),n=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5),v=VERSES[(n%VERSES.length+VERSES.length)%VERSES.length];
+let VERSES=[];function verse(){const t=new Date(),n=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5);
+ // the painting and the Bible photo take turns
+ $("art").classList.toggle("turn",n%2==0);if(!VERSES.length)return;const v=VERSES[(n%VERSES.length+VERSES.length)%VERSES.length];
  if($("vr").textContent!==v[1]){$("vt").textContent=v[0];$("vr").textContent=v[1]}$("vt").classList.toggle("long",v[0].length>190)}
+verse();
 const listen=s=>"https://branham.org/en/messagestream/ENG="+s.id;
 function draw(){
  verse();
