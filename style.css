@@ -34,6 +34,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}textarea.sm{min-height
 .op small{display:block;font-size:16px;line-height:1.35;font-weight:400;color:var(--soft);margin-top:2px}.done .op{color:var(--soft)}
 #list .op{font-size:18px;padding:9px 4px}
 .s>a{flex:none;padding:12px 4px;font-weight:600}
+.do{flex:none;display:grid;text-align:center}.do a,.do button{display:block;min-height:40px;padding:7px 4px;border:0;font-weight:600;font-size:17px;text-decoration:underline;line-height:1.5}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:50px;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:19px}.ch small{color:var(--act);font-size:16px}
 .late{width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;text-align:left;font-weight:400;padding:10px 4px 10px 54px;font-size:16px}
 .fin{border-bottom:1.5px solid var(--line);padding:16px 0 18px}.fin p{margin:4px 0 12px}.check small{display:block;font-weight:400;color:var(--soft)}#cl .check{padding:8px 0}#carry{font-weight:600;padding-left:0}
 .lab{font-size:16px;font-weight:600;color:var(--act);padding-top:16px}
