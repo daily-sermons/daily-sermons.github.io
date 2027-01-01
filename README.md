@@ -24,4 +24,4 @@ There is no build step. After changing any file, also change `VERSION` at the to
 | `sermons.json` | The sermons, in plan order; `d` is the plan day |
 | `bible.json` | The two Bible reading plans |
 
-The Jost typeface is included under the SIL Open Font License (`fonts/LICENSE.txt`).
+The Newsreader typeface is included under the SIL Open Font License (`fonts/LICENSE.txt`).

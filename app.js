@@ -52,24 +52,24 @@ function week(L,H){const P=plan(),dow=(new Date().getDay()+6)%7;
  return{P,goal,due:P.from?due:0,got,more:6-dow,short:days<7}}
 const meta=s=>[s.d?"Day "+s.d:"",s.p,s.m?s.m+" min":""].filter(Boolean).join(" · ");
 
-function reel(x,r,a){return `<circle cx="${x}" cy="102" r="84" fill="#5d1834"/><circle cx="${x}" cy="102" r="${r}" fill="#a8683e"/><circle cx="${x}" cy="102" r="${Math.max(30,r-7)}" fill="none" stroke="#c98a5a" stroke-width="1.5"/>`+
- [0,120,240].map(k=>`<path transform="rotate(${k+a} ${x} 102)" d="M${x-9} 76L${x-13} 20A84 84 0 0 1 ${x+13} 20L${x+9} 76Z" fill="#f3d9e0"/>`).join("")+
- `<circle cx="${x}" cy="102" r="82" fill="none" stroke="#f3d9e0" stroke-width="5"/><circle cx="${x}" cy="102" r="27" fill="#f3d9e0"/><circle cx="${x}" cy="102" r="10" fill="#3b081d"/>`}
+const listen=s=>"https://branham.org/en/messagestream/ENG="+s.id;
 function draw(){
  const L=all();if(!L.length)return;const D=L.filter(s=>get(s.id).done),n=nextUp(L),td=day(),today=D.filter(s=>get(s.id).done===td).length,p=D.length/L.length;
- const at=n&&get(n.id).at||0;$("bar").hidden=!(at&&n.m);if(at&&n.m)$("bar").firstChild.style.width=Math.min(100,at/n.m*100)+"%";
- $("tl").textContent=at?`Carry on from ${hm(at)}`:!n?"":!n.d?"Next up":n.d==dayNo()?(x=>x.length>1?`Today's sermons, ${x.filter(s=>get(s.id).done).length+1} of ${x.length}`:"Today's sermon")(L.filter(s=>s.d==n.d)):n.d>dayNo()?(dayNo()<1?"Your plan has not started yet. ":today?"Today's listening is done. ":"You are ahead. ")+"Next, for "+short(n.d):"Next to hear, planned for "+short(n.d);
- $("tt").textContent=n?n.t:"You have heard them all";$("ts").textContent=n?[nice(n.id),meta(n)].filter(Boolean).join(" · "):"Add more sermons below to keep going.";
- $("tick").hidden=$("topen").hidden=!n;$("tick").disabled=!ready;$("tick").dataset.id=$("topen").dataset.id=n?.id||"";
- const r=q=>Math.sqrt(900+q*(76*76-900)),a=r(1-p),b=r(p);
- $("reels").innerHTML=reel(118,a,p*300)+reel(362,b,p*300+40);
- $("tape").setAttribute("d",`M${118-a} 102Q${118-a} 200 200 200H280Q${362+b} 200 ${362+b} 102`);
+ const at=n&&get(n.id).at||0,dn=dayNo();
+ const label=at?`Carry on from ${hm(at)}`:!n?"":!n.d?"Next sermon":n.d==dn?(x=>x.length>1?`Today's sermons, ${x.filter(s=>get(s.id).done).length+1} of ${x.length}`:"Today's sermon")(L.filter(s=>s.d==n.d)):n.d>dn?(dn<1?"Your plan has not started yet. ":today?"Today's listening is done. ":"You are ahead. ")+"Next, for "+short(n.d):"Next to hear, planned for "+short(n.d);
+ const had=document.activeElement?.dataset?.b,line=(s,id="")=>{const d=get(s.id);return `<div class="s ${d.done?"done":""}"><button class="ck" ${id} data-b="k${s.id}" data-tick="${s.id}" role="checkbox" aria-checked="${!!d.done}" aria-label="Listened: ${esc(s.t)}" ${ready?"":"disabled"}><i>${d.done?"✓":""}</i></button><button class="op" data-b="p${s.id}" data-open="${s.id}"><span ${id&&'id="tt"'}>${esc(s.t)}</span><small>${esc([s.p,s.m?hm(s.m):"",wrote(d)?"Summary written":""].filter(Boolean).join(" · "))}</small>${id&&at&&s.m?`<u class="meter"><i style="width:${Math.min(100,at/s.m*100)}%"></i></u>`:""}</button></div>`};
+ $("sd").innerHTML=D.filter(s=>get(s.id).done===td).map(s=>line(s)).join("")+(n?`<p class="lab" id="tl">${esc(label)}</p>`+line(n,'id="tick"'):`<p class="lab" id="tl">You have heard every sermon.</p>`);
+ if(had)[...document.querySelectorAll("#sd [data-b]")].find(e=>e.dataset.b===had)?.focus({preventScroll:true});
+ // after today's listening, the summary button goes to the sermon just heard
+ const w=at||!today||n&&n.d==dn?n:D.filter(s=>get(s.id).done===td).pop();
+ $("topen").hidden=!w;$("topen").dataset.id=w?.id||"";$("tlisten").hidden=!n||!!n.x||n.g===MINE;if(n)$("tlisten").href=listen(n);
+ $("tdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});$("tday").textContent=dn>0?"Day "+dn:"";
  const H=heard(L),set=new Set([...D.map(s=>get(s.id).done),...Object.keys(H).filter(k=>H[k]>0)]);let k=0,i=set.has(td)?0:1;while(set.has(day(ago(i)))){k++;i++}
  $("f1").textContent=ready?D.length:"–";$("f1l").textContent=`of ${L.length} listened`;$("f2").textContent=ready?k:"–";$("f3").textContent=ready?L.filter(s=>wrote(get(s.id))).length:"–";
  $("days").innerHTML=[...Array(14)].map((_,j)=>{const d=ago(13-j),on=set.has(day(d));return `<div class="${on?"on":""}${j==13?" now":""}" title="${on?"Listened":"Nothing saved"}"><i></i>${d.toLocaleDateString(undefined,{weekday:"short"})}<br>${d.getDate()}</div>`}).join("");
  drawB();
  const G=[...new Set(L.map(s=>s.g))];
- $("bars").innerHTML=G.map(g=>{const x=L.filter(s=>s.g===g),c=x.filter(s=>get(s.id).done).length;return `<div><p><span>${esc(g)}</span><b>${c} of ${x.length}</b></p><u><i style="width:${c/x.length*100}%"></i></u></div>`}).join("");
+ $("bars").innerHTML=G.map(g=>{const x=L.filter(s=>s.g===g),c=x.filter(s=>get(s.id).done).length;return `<div><p><span>${esc(g)}</span><b>${c} of ${x.length}</b></p><u class="meter"><i style="width:${c/x.length*100}%"></i></u></div>`}).join("");
  const q=$("q").value.trim().toLowerCase(),f=$("f").value;
  const V=L.filter(s=>{const d=get(s.id);return(f=="all"||(f=="todo"&&!d.done)||(f=="done"&&d.done)||(f=="sum"&&wrote(d)))&&(!q||(s.id+" "+s.t+" "+nice(s.id)+" "+(s.p||"")+" "+FLD.map(k=>d[k]||"").join(" ")).toLowerCase().includes(q))});
  const act=document.activeElement?.dataset?.k,hunt=q||f!="all";let room=200;
@@ -86,20 +86,18 @@ function draw(){
  if(cur)head();note();
 }
 function drawB(){const act=document.activeElement?.dataset?.b,n=dayNo();
- const shown=Object.entries(PLANS).filter(([id])=>get("_plan").show?.[id]!==false);$("rd").closest("section").hidden=!shown.length;
- $("rd").innerHTML=shown.map(([id,B])=>{const N=B.r.length,T=get(id).ticks||{},c=B.r.filter((_,i)=>T[i+1]).length,first=B.r.findIndex((_,i)=>!T[i+1])+1;if(!N)return"";
-  const k=n>=1&&n<=N?n:first||N,miss=first&&first<k?first:0,late=B.r.filter((_,i)=>i+1<k&&!T[i+1]).length,b=(d,t,c="")=>`<button class="${c}" data-b="${id}${t[0]}${d}" data-p="${id}" data-d="${d}" ${ready?"":"disabled"}>${t}</button>`;
-  return `<div><p class="hint">${esc(B.name)} · Day ${k} of ${N}</p><p class="big">${esc(B.r[k-1])}</p><div class="row">${b(k,T[k]?"Undo tick":"Tick as read",T[k]?"":"go")}<a class="btn" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(B.r[k-1].replace(/–/g,"-"))}&version=KJV">Read it (KJV)</a></div>`+
-  (miss?`<div class="miss"><p>${late} earlier ${late==1?"day":"days"} not ticked. First: Day ${miss}, ${esc(B.r[miss-1])}</p>${b(miss,"Mark Day "+miss+" as read")}</div>`:"")+
-  `<u role="img" aria-label="${c} of ${N} days read"><i style="width:${c/N*100}%"></i></u><div class="row" style="justify-content:space-between"><span>${c==N?"Finished, all "+N+" days read":c+" of "+N+" days read"}</span><button data-b="${id}all" data-all="${id}">See all days</button></div></div>`}).join("");
+ $("rd").innerHTML=Object.entries(PLANS).filter(([id])=>get("_plan").show?.[id]!==false).map(([id,B])=>{const N=B.r.length,T=get(id).ticks||{},first=B.r.findIndex((_,i)=>!T[i+1])+1;if(!N)return"";
+  const k=n>=1&&n<=N?n:first||N,late=B.r.filter((_,i)=>i+1<k&&!T[i+1]).length,c=B.r.filter((_,i)=>T[i+1]).length;
+  return `<div class="s ${T[k]?"done":""}"><button class="ck" data-b="${id}T${k}" data-p="${id}" data-d="${k}" role="checkbox" aria-checked="${!!T[k]}" aria-label="Read: ${esc(B.r[k-1])}" ${ready?"":"disabled"}><i>${T[k]?"✓":""}</i></button><button class="op" data-b="${id}all" data-all="${id}">${esc(B.r[k-1])}<small>${esc(B.name)} · ${c==N?"finished":c+" of "+N+" days"}</small></button><a target="_blank" rel="noopener" aria-label="Read ${esc(B.r[k-1])}" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(B.r[k-1].replace(/–/g,"-"))}&version=KJV">Read</a></div>`+
+  (late?`<button class="late" data-b="${id}late" data-all="${id}">${late} earlier ${late==1?"day":"days"} not ticked. Catch up</button>`:"")}).join("");
  if(rp){const B=PLANS[rp],T=get(rp).ticks||{};$("rt").textContent=B.name;$("rs").textContent=`${B.r.filter((_,i)=>T[i+1]).length} of ${B.r.length} days read`;
   $("rl").innerHTML=B.r.map((x,i)=>`<div class="s ${T[i+1]?"done":""}"><button class="op" role="checkbox" aria-checked="${!!T[i+1]}" data-b="l${i+1}" data-p="${rp}" data-d="${i+1}" style="display:flex;gap:14px;align-items:center" ${ready?"":"disabled"}><span class="ck" style="flex:none"><i>${T[i+1]?"✓":""}</i></span><span>${esc(x)}<small>Day ${i+1} · ${short(i+1)}${i+1==n?" · Today":""}</small></span></button></div>`).join("")}
  if(act)[...document.querySelectorAll("[data-b]")].find(e=>e.dataset.b===act)?.focus({preventScroll:true})}
-const bclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.all){rp=b.dataset.all;drawB();$("rdl").showModal();const n=dayNo();$("rl").children[Math.min(n,PLANS[rp].r.length)-1]?.scrollIntoView({block:"center"});return}
+const bclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.all){rp=b.dataset.all;drawB();$("rdl").showModal();const T=get(rp).ticks||{},f=PLANS[rp].r.findIndex((_,i)=>!T[i+1]);$("rl").children[f<0?0:f]?.scrollIntoView({block:"center"});return}
  const{p,d}=b.dataset,T=get(p).ticks||{};save(p,{ticks:{...T,[d]:T[d]?"":day()}})};
 function head(){const s=all().find(x=>x.id===cur);if(!s)return;const d=get(cur);
  $("dt").textContent=s.t;$("dd").textContent=[s.id,nice(s.id),meta(s)].filter(Boolean).join(" · ");
- $("lk").hidden=s.g===MINE;if(s.g!==MINE){$("la").hidden=!!s.x;$("la").href="https://branham.org/en/messagestream/ENG="+s.id;$("lp").href="https://s3.amazonaws.com/download.branham.org/pdf/ENG/"+encodeURIComponent(s.f||s.id+" "+s.t+" VGR.pdf")}
+ $("lk").hidden=s.g===MINE;if(s.g!==MINE){$("la").hidden=!!s.x;$("la").href=listen(s);$("lp").href="https://s3.amazonaws.com/download.branham.org/pdf/ENG/"+encodeURIComponent(s.f||s.id+" "+s.t+" VGR.pdf")}
  $("dplace").hidden=!!d.done;$("psv").disabled=!ready;if(!pl){$("ph").value=d.at?Math.floor(d.at/60):"";$("pm").value=d.at?d.at%60:""}
  $("dtick").textContent=d.done?"Undo tick":"Tick as listened";$("dtick").disabled=$("dnext").disabled=$("ddel").disabled=!ready;for(const k of FLD)$(k).disabled=!ready;
  $("dnext").hidden=!!d.done;$("ddel").hidden=s.g!==MINE;$("dwhen").hidden=!d.done;if(document.activeElement!==$("when"))$("when").value=d.done||"";
@@ -142,7 +140,7 @@ function clean(id,d){const o={},str=(k,n)=>{if(typeof d[k]=="string"&&d[k].trim(
  if(d.log&&typeof d.log=="object"){const l=Object.entries(d.log).filter(([k,v])=>DATE.test(k)&&v>=0&&v<=900);if(l.length)o.log=Object.fromEntries(l)}
  const m=d.sum;if(m&&typeof m.overview=="string"){const a=v=>Array.isArray(v)?v.filter(z=>typeof z=="string"):[];o.sum={overview:m.overview,points:a(m.points),scriptures:a(m.scriptures),quotes:a(m.quotes),questions:a(m.questions),from:m.from=="notes"?"notes":"text"}}return o}
 $("bput").onclick=()=>$("bfile").click();
-$("bfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!ready)return;let J;try{J=JSON.parse(await f.text());if(J.app!=="daily-sermon-listener"||!J.items)throw 0}catch(x){$("bst").textContent="That is not a backup from this app. Choose a file named sermon-backup.";return}
+$("bfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!ready)return;location.hash="more";let J;try{J=JSON.parse(await f.text());if(J.app!=="daily-sermon-listener"||!J.items)throw 0}catch(x){$("bst").textContent="That is not a backup from this app. Choose a file named sermon-backup.";return}
  // the first version of this app had one fixed start date; its backups do not name it
  J.items._plan={start:"2027-01-01",...J.items._plan};const fresh=![...my].some(([id,d])=>d.done||d.at||PLANS[id]&&Object.values(d.ticks||{}).some(Boolean));
  const todo=[];for(const[id,d]of Object.entries(J.items)){if(!KEY.test(id))continue;const have=id=="_plan"&&fresh?{}:get(id),c=clean(id,d),n={};
@@ -158,8 +156,11 @@ $("dtick").onclick=()=>tick(cur);$("when").onchange=e=>{if(e.target.value&&e.tar
 $("dnext").onclick=()=>{save("_plan",{next:cur});$("dlg").close()};
 let sure=0;$("ddel").onclick=async()=>{if(Date.now()-sure>4000){sure=Date.now();$("ddel").textContent="Tap again to remove it and your summary";setTimeout(()=>$("ddel").textContent="Remove from list",4000);return}
  const id=cur;dirty=new Set();$("dlg").close();try{await chain[id];await col.doc(id).delete();my.delete(id);draw()}catch(e){say("That was not removed. Try again.")}};
-let last="",lock=0;$("tick").onclick=e=>{if(Date.now()-lock<1200)return;lock=Date.now();last=e.target.dataset.id;tick(last);$("undo").hidden=false};
-$("undo").onclick=()=>{$("undo").hidden=true;if(get(last).done)tick(last)};$("topen").onclick=e=>open(e.target.dataset.id);
+let lock=0;$("sd").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.open){open(b.dataset.open);return}if(Date.now()-lock<900)return;lock=Date.now();tick(b.dataset.tick)};
+$("topen").onclick=e=>open(e.target.dataset.id);
+const VIEWS=["today","sermons","progress","more"],view=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";for(const x of VIEWS)$("v-"+x).hidden=x!==v;
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)};
+addEventListener("hashchange",view);view();
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.g){const g=b.dataset.g;opened.has(g)?opened.delete(g):opened.add(g);draw();return}b.dataset.tick?tick(b.dataset.tick):open(b.dataset.open)};
 $("q").oninput=$("f").onchange=draw;
 $("add").onclick=()=>{$("ast").textContent="";$("asave").disabled=!ready;$("adl").showModal()};$("ax").onclick=()=>$("adl").close();
@@ -200,12 +201,14 @@ $("scopy").onclick=async()=>{try{await navigator.clipboard.writeText($("smsg").v
 // installing, updates and the backup reminder share one bar under the header
 let ask=null,fresh2=null,hideNote=false;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function note(){let t="",b="",f=null;const P=get("_plan"),n=[...my.values()].filter(d=>d.done).length+Object.keys(PLANS).reduce((a,k)=>a+Object.values(get(k).ticks||{}).filter(Boolean).length,0);
+function note(){let t="",b="",f=null,low=false;const P=get("_plan"),n=[...my.values()].filter(d=>d.done).length+Object.keys(PLANS).reduce((a,k)=>a+Object.values(get(k).ticks||{}).filter(Boolean).length,0);
  if(fresh2){t="A new version of the app is ready.";b="Update now";f=()=>fresh2.postMessage("update")}
  else if(hideNote){}
  else if(ios&&!standalone){t="On iPhone and iPad, add this app to your Home Screen before you begin: in Safari tap Share, then Add to Home Screen. It keeps its own separate progress.";b="Not now";f=()=>{hideNote=true;note()}}
  else if(ask){t="Put this app on your device so it opens with one tap, even without internet.";b="Install";f=async()=>{const a=ask;ask=null;a.prompt();await a.userChoice;note()}}
- else if(ready&&n>=10&&(!P.backup||P.backup<day(ago(30)))){t=P.backup?"Your last backup was on "+fmt(P.backup)+".":"You have not saved a backup yet. Your progress is only on this device.";b="Save a backup";f=()=>$("bsave").onclick()}
+ else if(ready&&n>=10&&(!P.backup||P.backup<day(ago(30)))){t=P.backup?"Your last backup was on "+fmt(P.backup)+".":"You have not saved a backup yet. Your progress is only on this device.";b="Save a backup";low=true;f=()=>{location.hash="more";$("bsave").onclick()}}
+ // the backup reminder waits below today's list; the others sit above it
+ const bar=$("note"),home=$("v-today"),top=home.firstElementChild;if(low?bar!==home.lastElementChild:top.nextElementSibling!==bar)low?home.append(bar):top.after(bar);
  $("note").hidden=!t;$("notet").textContent=t;$("noteb").textContent=b;$("noteb").onclick=f}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;note()});addEventListener("appinstalled",()=>{ask=null;note()});
 if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let going=false;
