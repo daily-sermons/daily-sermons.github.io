@@ -27,6 +27,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}textarea.sm{min-height
 .art p{position:absolute;left:22px;right:22px;top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;font-weight:600;z-index:1;font-size:19px}
 .verse{margin:0;background:var(--cover);color:#fff;border-bottom:4px solid var(--gilt);padding:14px max(22px,calc(50% - 358px)) 16px;font-size:18px;line-height:1.4}.verse blockquote{margin:0;text-wrap:pretty}.verse .long{font-size:16px}.verse figcaption{color:#d9b665;font-weight:600;margin-top:4px}
 .cover{background:var(--cover);color:#fff;border-bottom:4px solid var(--gilt);padding:max(26px,env(safe-area-inset-top)) 0 20px}
+.pic{position:relative;height:calc(204px + env(safe-area-inset-top));padding:0;display:flex;align-items:flex-end;overflow:hidden}
+.pic img{position:absolute;right:0;bottom:0;height:200px;width:auto;-webkit-mask-image:linear-gradient(90deg,#0000,#000 38%);mask-image:linear-gradient(90deg,#0000,#000 38%)}
+.pic .in{position:relative;width:100%;padding-bottom:18px}.pic p{max-width:150px;margin-top:6px;font-size:16px;line-height:1.3;color:#d8d3ca}
 .view{padding-top:22px;padding-bottom:34px}.view section+section{margin-top:38px}
 /* rows to tick */
 .s{display:flex;align-items:center;gap:6px;border-bottom:1.5px solid var(--line)}

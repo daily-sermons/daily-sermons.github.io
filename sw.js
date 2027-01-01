@@ -1,7 +1,7 @@
 // Keeps the app working without internet. Change VERSION whenever any file below changes.
-const VERSION = "2027-01-01-9";
+const VERSION = "2027-01-01-10";
 const FILES = ["./", "index.html", "app.js", "store.js", "style.css", "sermons.json", "bible.json", "audio.json", "verses.json", "manifest.webmanifest",
-  "fonts/newsreader-latin-wght-normal.woff2", "fonts/newsreader-latin-ext-wght-normal.woff2", "images/bible.jpg", "images/jesus.jpg", "icons/icon-192.png", "icons/icon-512.png"];
+  "fonts/newsreader-latin-wght-normal.woff2", "fonts/newsreader-latin-ext-wght-normal.woff2", "images/bible.jpg", "images/jesus.jpg", "images/branham.jpg", "images/cloud.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 const NAME = "sermons-" + VERSION;
 self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
