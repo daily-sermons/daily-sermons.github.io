@@ -208,7 +208,7 @@ function note(){let t="",b="",f=null,low=false;const P=get("_plan"),n=[...my.val
  else if(ask){t="Put this app on your device so it opens with one tap, even without internet.";b="Install";f=async()=>{const a=ask;ask=null;a.prompt();await a.userChoice;note()}}
  else if(ready&&n>=10&&(!P.backup||P.backup<day(ago(30)))){t=P.backup?"Your last backup was on "+fmt(P.backup)+".":"You have not saved a backup yet. Your progress is only on this device.";b="Save a backup";low=true;f=()=>{location.hash="more";$("bsave").onclick()}}
  // the backup reminder waits below today's list; the others sit above it
- const bar=$("note"),home=$("v-today"),top=home.firstElementChild;if(low?bar!==home.lastElementChild:top.nextElementSibling!==bar)low?home.append(bar):top.after(bar);
+ const bar=$("note"),home=$("v-today"),top=home.querySelector(".verse");if(low?bar!==home.lastElementChild:top.nextElementSibling!==bar)low?home.append(bar):top.after(bar);
  $("note").hidden=!t;$("notet").textContent=t;$("noteb").textContent=b;$("noteb").onclick=f}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;note()});addEventListener("appinstalled",()=>{ask=null;note()});
 if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let going=false;
