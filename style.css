@@ -35,6 +35,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}textarea.sm{min-height
 #list .op{font-size:18px;padding:9px 4px}
 .s>a{flex:none;padding:12px 4px;font-weight:600}
 .late{width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;text-align:left;font-weight:400;padding:10px 4px 10px 54px;font-size:16px}
+.fin{border-bottom:1.5px solid var(--line);padding:16px 0 18px}.fin p{margin:4px 0 12px}.check small{display:block;font-weight:400;color:var(--soft)}#cl .check{padding:8px 0}#carry{font-weight:600;padding-left:0}
 .lab{font-size:16px;font-weight:600;color:var(--act);padding-top:16px}
 .two{display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0 28px}
 .meter{display:block;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--act)}

@@ -12,7 +12,7 @@
 <div class="v" id="v-today"><header class="art"><img src="images/bible.jpg" width="493" height="440" alt="An open Bible with gilt-edged pages on a wooden table"><p><span id="tdate"></span><span id="tday"></span></p></header>
 <figure class="verse"><blockquote>I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption>1 John 2:14</figcaption></figure>
 <div id="note" hidden><div class="in row"><span id="notet"></span><button id="noteb"></button></div></div>
-<main class="in view"><h1>Today</h1><div id="rd"></div><div id="sd"></div>
+<main class="in view"><h1>Today</h1><div id="rd"></div><div id="sd"></div><button class="late" id="carry" hidden>Fallen behind? Carry on from today</button>
 <div class="two"><a class="btn go" id="tlisten" target="_blank" rel="noopener">Listen</a><button id="topen">Write my summary</button></div>
 <h3>This week</h3><u class="meter" id="pu" role="img"><i id="pi"></i></u><p id="pg"></p></main></div>
 <div class="v" id="v-sermons" hidden><header class="cover"><div class="in"><h1>Sermons</h1></div></header><main class="in view">
@@ -24,6 +24,9 @@
 <section><h2>Progress by series</h2><div class="bars" id="bars"></div></section></main></div>
 <div class="v" id="v-more" hidden><header class="cover"><div class="in"><h1>More</h1></div></header><main class="in view">
 <section><h2>My plans</h2><p style="margin:8px 0 14px">Choose what you follow, your start date and your pace.</p><button class="go" id="pedit">Change my plans</button></section>
+<section><h2>Daily reminder</h2><p style="margin:8px 0 14px">Your phone's calendar can remind you every day. Choose a time, then add it. Before you save, check that it repeats every day and that its alert is on.</p>
+<label for="rtime" style="font-weight:600">Time</label><select id="rtime" style="max-width:200px;display:block;margin:4px 0 14px"></select>
+<div class="row"><a class="btn" id="rgoo" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn" id="rcal" target="_blank" rel="noopener">Add to iPhone or other calendar</a></div><p class="hint" style="margin-top:10px">To change or stop it, edit or delete the event in your calendar.</p></section>
 <section><h2>Keep your own copy</h2><p style="margin:8px 0 14px">Your progress is kept only on this device. If the device is lost or its browser data is cleared, it is gone unless you have a backup, so save one every month.</p>
 <div class="row"><button class="go" id="bsave">Save a backup</button><button id="bput">Put a backup back</button><button id="bread">Save my summaries to read</button><input id="bfile" type="file" accept=".json,application/json" aria-label="Choose a backup file" hidden></div><p class="hint" id="bst" role="status" style="margin-top:10px"></p></section>
 <section><h2>About this app</h2><p style="margin:8px 0 10px">This is a personal listening tracker made by a listener. It is not an official app, and it is not connected with or endorsed by Voice of God Recordings.</p>
@@ -58,6 +61,7 @@
 <div class="row"><button class="go" id="pgo">Save my plans</button><span class="hint" id="pe" role="status"></span></div></div></dialog>
 <dialog id="sdl" aria-labelledby="sh"><div class="dh"><h3 id="sh">Share my progress</h3><button id="sx">Close</button></div><div class="db"><div><label for="smsg">Your message</label><textarea id="smsg" style="min-height:190px"></textarea><p class="hint">Change anything you like. Your summaries and notes are never included, and nothing is sent until you choose who to send it to.</p></div>
 <div class="row"><button class="go" id="sgo">Share</button><a class="btn" id="swa" target="_blank" rel="noopener">WhatsApp</a><button id="scopy">Copy</button><span class="hint" id="sst" role="status"></span></div></div></dialog>
+<dialog id="cdl" aria-labelledby="ct"><div class="dh"><h3 id="ct">Carry on from today</h3><button id="cx">Close</button></div><div class="db"><p>Missed some days? That is all right. This moves your plan forward so that the next part you have not ticked becomes today's. You skip nothing, and all your ticks and notes stay.</p><div id="cl"></div><div class="row"><button class="go" id="cgo">Move my plans</button><span class="hint" id="ce" role="status"></span></div></div></dialog>
 <dialog id="rdl" aria-labelledby="rt"><div class="dh"><div><h3 id="rt"></h3><p id="rs"></p></div><button id="rx">Close</button></div><div class="db" id="rl" style="gap:0"></div></dialog>
 <script src="store.js"></script>
 <script src="app.js"></script>

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Daily Sermon Listener//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:daily-2130@daily-sermons.github.io
+DTSTAMP:20270101T000000Z
+DTSTART:20270101T213000
+DURATION:PT15M
+RRULE:FREQ=DAILY
+SUMMARY:Time for today's sermon and Bible reading
+DESCRIPTION:Open the app: https://daily-sermons.github.io/
+URL:https://daily-sermons.github.io/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Time for today's sermon and Bible reading
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
