@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://archive.org https://*.archive.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Daily Sermon Listener</title>
 <meta name="description" content="Follow a daily plan of William Branham's sermons and Bible reading, tick each day and write your own notes. Free, private and works offline.">
 <meta name="theme-color" content="#1c1b1a"><meta name="referrer" content="no-referrer">
@@ -10,7 +10,7 @@
 <noscript><p>This app needs JavaScript to run.</p></noscript>
 <div id="msg" role="status">Opening your saved progress…</div>
 <div class="v" id="v-today"><header class="art"><img src="images/bible.jpg" width="493" height="440" alt="An open Bible with gilt-edged pages on a wooden table"><p><span id="tdate"></span><span id="tday"></span></p></header>
-<figure class="verse"><blockquote>I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption>1 John 2:14</figcaption></figure>
+<figure class="verse"><blockquote id="vt">I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption id="vr">1 John 2:14</figcaption></figure>
 <div id="note" hidden><div class="in row"><span id="notet"></span><button id="noteb"></button></div></div>
 <main class="in view"><h1>Today</h1><div id="rd"></div><div id="sd"></div><button class="late" id="carry" hidden>Fallen behind? Carry on from today</button>
 <div class="two"><a class="btn go" id="tlisten" target="_blank" rel="noopener">Listen</a><button id="topen">Write my summary</button></div>
@@ -31,6 +31,7 @@
 <div class="row"><button class="go" id="bsave">Save a backup</button><button id="bput">Put a backup back</button><button id="bread">Save my summaries to read</button><input id="bfile" type="file" accept=".json,application/json" aria-label="Choose a backup file" hidden></div><p class="hint" id="bst" role="status" style="margin-top:10px"></p></section>
 <section><h2>About this app</h2><p style="margin:8px 0 10px">This is a personal listening tracker made by a listener. It is not an official app, and it is not connected with or endorsed by Voice of God Recordings.</p>
 <p style="margin-bottom:10px">The recordings and sermon texts belong to Voice of God Recordings. This app holds only titles, dates, places and lengths, and links to where the sermons are published on <a href="https://branham.org/" target="_blank" rel="noopener">branham.org</a>.</p>
+<p style="margin-bottom:10px">The Bible is read by volunteers of <a href="https://librivox.org/" target="_blank" rel="noopener">LibriVox</a>, in the public domain, and plays from archive.org.</p>
 <p>There is no account. Your ticks and notes stay on your device and are not sent to anyone.</p></section></main></div>
 <nav aria-label="Main"><a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Today</a><a href="#sermons"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>Sermons</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9"/></svg>Progress</a><a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav>
 
@@ -61,7 +62,12 @@
 <div class="row"><button class="go" id="pgo">Save my plans</button><span class="hint" id="pe" role="status"></span></div></div></dialog>
 <dialog id="sdl" aria-labelledby="sh"><div class="dh"><h3 id="sh">Share my progress</h3><button id="sx">Close</button></div><div class="db"><div><label for="smsg">Your message</label><textarea id="smsg" style="min-height:190px"></textarea><p class="hint">Change anything you like. Your summaries and notes are never included, and nothing is sent until you choose who to send it to.</p></div>
 <div class="row"><button class="go" id="sgo">Share</button><a class="btn" id="swa" target="_blank" rel="noopener">WhatsApp</a><button id="scopy">Copy</button><span class="hint" id="sst" role="status"></span></div></div></dialog>
-<dialog id="audl" aria-labelledby="aut"><div class="dh"><div><h3 id="aut"></h3><p>King James Version, read aloud</p></div><button id="aux">Close</button></div><div class="db"><p>Each chapter opens on Bible Gateway. Press play there, then come back here for the next one.</p><div id="aul"></div><div class="row"><button class="go" id="aud">Tick this reading</button></div><p class="hint">You need internet to listen. The recordings belong to their owners and are not kept in this app.</p></div></dialog>
+<div id="mini" hidden><button id="minit" aria-label="Open the player"></button><button id="minip" class="go">Play</button><button id="minix">Stop</button></div><audio id="player" preload="none"></audio>
+<dialog id="audl" aria-labelledby="aut"><div class="dh"><div><h3 id="aut"></h3><p id="aus"></p></div><button id="aux">Close</button></div><div class="db">
+<div class="pl"><p id="aun" role="status"></p><input id="auk" type="range" min="0" max="100" value="0" step="1" aria-label="Place in this recording"><p id="auc" class="hint"></p>
+<div class="ctl"><button id="aub">Back 15 s</button><button class="go" id="aup">Play</button><button id="auf">On 30 s</button></div>
+<label for="aur">Speed</label><select id="aur"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.25">Faster</option><option value="1.5">Much faster</option></select><p id="aue" role="alert"></p></div>
+<div id="aul"></div><div class="row"><button class="go" id="aud">Tick this reading</button></div><p class="hint">Needs internet, about half a megabyte a minute. Some recordings hold several chapters, so you may hear the end of the chapter before. Read by LibriVox volunteers and free for everyone.</p></div></dialog>
 <dialog id="cdl" aria-labelledby="ct"><div class="dh"><h3 id="ct">Carry on from today</h3><button id="cx">Close</button></div><div class="db"><p>Missed some days? That is all right. This moves your plan forward so that the next part you have not ticked becomes today's. You skip nothing, and all your ticks and notes stay.</p><div id="cl"></div><div class="row"><button class="go" id="cgo">Move my plans</button><span class="hint" id="ce" role="status"></span></div></div></dialog>
 <dialog id="rdl" aria-labelledby="rt"><div class="dh"><div><h3 id="rt"></h3><p id="rs"></p></div><button id="rx">Close</button></div><div class="db" id="rl" style="gap:0"></div></dialog>
 <script src="store.js"></script>

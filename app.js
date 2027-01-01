@@ -57,8 +57,12 @@ function week(L,H){const P=plan(),dow=(new Date().getDay()+6)%7;
  return{P,goal,due:P.from?due:0,got,more:6-dow,short:days<7}}
 const meta=s=>[s.d?"Day "+s.d:"",s.p,s.m?s.m+" min":""].filter(Boolean).join(" · ");
 
+// a verse for the youths each day, in order from 1 January 2027; the same one for everybody
+let VERSES=[];function verse(){if(!VERSES.length)return;const t=new Date(),n=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5),v=VERSES[(n%VERSES.length+VERSES.length)%VERSES.length];
+ if($("vr").textContent!==v[1]){$("vt").textContent=v[0];$("vr").textContent=v[1]}$("vt").classList.toggle("long",v[0].length>190)}
 const listen=s=>"https://branham.org/en/messagestream/ENG="+s.id;
 function draw(){
+ verse();
  const L=all();if(!L.length)return;const D=L.filter(s=>get(s.id).done),n=nextUp(L),td=day(),today=D.filter(s=>get(s.id).done===td).length,p=D.length/L.length;
  const at=n&&get(n.id).at||0,dn=dayNo();
  const label=at?`Carry on from ${hm(at)}`:!n?"":!n.d?"Next sermon":n.d==dn?(x=>x.length>1?`Today's sermons, ${x.filter(s=>get(s.id).done).length+1} of ${x.length}`:"Today's sermon")(L.filter(s=>s.d==n.d)):n.d>dn?(dn<1?"Your plan has not started yet. ":today?"Today's listening is done. ":"You are ahead. ")+"Next, for "+short(n.d):"Next to hear, planned for "+short(n.d);
@@ -104,13 +108,46 @@ const bclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.al
  if(b.dataset.aud){hear(b.dataset.aud,+b.dataset.d);return}
  if(b.dataset.fin){after(b.dataset.fin,b.dataset.p);return}
  const{p,d}=b.dataset,T=get(p).ticks||{};save(p,{ticks:{...T,[d]:T[d]?"":day()}})};
-// Bible audio: one link for each chapter of the reading; the app remembers which were opened
-let au=null;const heardCh=()=>{try{const x=JSON.parse(localStorage.getItem("audio-"+au.id));return x?.key===au.key?x.c:[]}catch(e){return[]}};
-function hear(id,d){au={id,d,key:start(id)+"|"+d};drawA();$("audl").showModal()}
-function drawA(){const r=PLANS[au.id].r[au.d-1],C=heardCh(),on=!!get(au.id).ticks?.[au.d];$("aut").textContent=r;
- $("aul").innerHTML=chapters(r).map(({n,c},i)=>`<a class="ch" target="_blank" rel="noopener" data-i="${i}" href="https://www.biblegateway.com/audio/mclean/kjv/${CODE[n]}.${c}"><span>${esc(n)} ${c}</span><small>${C.includes(i)?"Opened":"Listen"}</small></a>`).join("");
- $("aud").textContent=on?"Undo tick":"Tick this reading";$("aud").disabled=!ready}
-$("aul").onclick=e=>{const a=e.target.closest("a");if(!a)return;const i=+a.dataset.i;try{localStorage.setItem("audio-"+au.id,JSON.stringify({key:au.key,c:[...new Set([...heardCh(),i])]}))}catch(x){}a.lastElementChild.textContent="Opened"};
+// Bible audio: public domain LibriVox recordings, played from archive.org. Some files hold several chapters;
+// audio.json has an estimated start for each, so a chapter begins a little early and ends a little late.
+let AUD={},au=null,pq=null,want=null,errs=0;const A=$("player"),clock=t=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+function queue(r){const q=[];for(const{n,c}of chapters(r)){const[item,F]=AUD[n]||[];if(!F)return[];const f=F.find(x=>c>=x[1]&&c<x[1]+x[3].length),i=c-f[1],l=q[q.length-1],end=i+1<f[3].length?f[3][i+1]+45:f[2];
+  if(l&&l.file===f[0]){l.ch.push({n,c,t:f[3][i]});l.to=end;l.last=i+1==f[3].length}else q.push({file:f[0],src:`https://archive.org/download/${item}/${f[0]}`,from:Math.max(0,f[3][i]-30),to:end,last:i+1==f[3].length,ch:[{n,c,t:Math.max(0,f[3][i]-30)}]})}return q}
+const keep=()=>{try{return JSON.parse(localStorage.getItem("listen-"+au.id))||{}}catch(e){return{}}},same=()=>pq&&au&&pq.id===au.id&&pq.key===au.key;
+const nowCh=()=>{const s=pq.q[pq.i],t=want??A.currentTime;return s.ch.findLast?s.ch.findLast(c=>t>=c.t)||s.ch[0]:[...s.ch].reverse().find(c=>t>=c.t)||s.ch[0]};
+function hear(id,d){const r=PLANS[id].r[d-1];au={id,d,r,key:start(id)+"|"+d,q:queue(r)};$("aue").textContent="";
+ if(!same()&&!(pq&&!A.paused)){const k=keep();pq={...au,i:0};want=au.q[0]?.from??0;if(k.key===au.key&&au.q[k.i]){pq.i=k.i;want=k.t}pq.fresh=true}
+ drawA();$("audl").showModal()}
+function load(i,t){pq.i=i;pq.fresh=false;pq.over=false;want=t;const s=pq.q[i];if(A.dataset.src!==s.src||A.error){A.dataset.src=s.src;A.src=s.src}else if(A.readyState>0){A.currentTime=want;want=null}
+ A.playbackRate=+$("aur").value||1;$("aue").textContent="";A.play().catch(e=>{if(e.name=="NotAllowedError")drawP()});drawP()}
+function toggle(){if(!pq)return;if(!same()&&$("audl").open){pq={...au,i:0};load(0,au.q[0].from);drawA();return}
+ if(pq.over){load(0,pq.q[0].from);return}if(pq.fresh||A.error){load(pq.i,want??pq.q[pq.i].from);return}A.paused?A.play().catch(()=>{}):A.pause()}
+const skip=n=>{if(!pq)return;if(pq.fresh||want!=null)want=Math.max(0,(want??0)+n);else A.currentTime=Math.max(0,Math.min((A.duration||1e6)-1,A.currentTime+n));drawP()};
+function next(){if(pq.i+1<pq.q.length)load(pq.i+1,pq.q[pq.i+1].from);else{A.pause();pq.over=true;remember(true);drawP()}}
+function remember(end){if(!pq||pq.fresh&&!end)return;try{localStorage.setItem("listen-"+pq.id,JSON.stringify(end?{}:{key:pq.key,i:pq.i,t:Math.floor(want??A.currentTime)}))}catch(e){}}
+function drawA(){const on=!!get(au.id).ticks?.[au.d];$("aut").textContent=au.r;const m=Math.round(au.q.reduce((a,s)=>a+s.to-s.from,0)/60);$("aus").textContent=m?`King James Version, about ${m} min`:"";
+ $("aul").innerHTML=au.q.flatMap((s,i)=>s.ch.map((c,j)=>`<button class="ch" data-i="${i}" data-t="${c.t}" data-c="${esc(c.n)} ${c.c}"><span>${esc(c.n)} ${c.c}</span><small></small></button>`)).join("")||"<p>The audio list did not load. Close the app and open it again.</p>";
+ $("aud").textContent=on?"Undo tick":"Tick this reading";$("aud").disabled=!ready;drawP()}
+function drawP(){if(!pq||!pq.q.length){$("mini").hidden=true;return}const s=pq.q[pq.i],c=nowCh(),t=want??A.currentTime,going=!A.paused&&!pq.over,wait=going&&A.readyState<3,name=c.n+" "+c.c,mine=same();
+ const P=going&&mine?"Pause":"Play";$("aup").textContent=P;
+ $("aun").textContent=!mine?`${name} is playing from another reading`:pq.over?"You have reached the end of this reading.":wait?`Loading ${name}…`:name;
+ $("auk").disabled=!mine||pq.over;if(document.activeElement!==$("auk")||going){$("auk").min=Math.floor(s.from);$("auk").max=Math.ceil(s.to);$("auk").value=t}$("auc").textContent=mine?clock(t-s.from)+" of "+clock(s.to-s.from):"";
+ if(au&&$("audl").open)for(const b of $("aul").children)if(b.dataset.c){const me=mine&&!pq.over&&b.dataset.c===name;b.setAttribute("aria-current",me);b.lastElementChild.textContent=me?(going?"Playing":"Here"):""}
+ $("mini").hidden=pq.fresh||pq.over;$("minit").textContent=name;$("minip").textContent=going?"Pause":"Play";
+ if("mediaSession"in navigator&&!pq.fresh){if(pq.shown!==name){pq.shown=name;navigator.mediaSession.metadata=new MediaMetadata({title:name,artist:"King James Version",album:"Daily Sermon Listener",artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]})}navigator.mediaSession.playbackState=going?"playing":"paused"}}
+A.onloadedmetadata=()=>{if(want!=null){A.currentTime=want;want=null}A.playbackRate=+$("aur").value||1};
+let kept=0;A.ontimeupdate=()=>{if(!pq||pq.fresh||pq.over||want!=null)return;const s=pq.q[pq.i];if(!s.last&&A.currentTime>=s.to){next();return}if(Math.abs(A.currentTime-kept)>4){kept=A.currentTime;remember()}drawP()};
+A.onended=()=>{if(pq&&!pq.over)next()};A.onplay=A.onplaying=A.onwaiting=()=>{errs=0;drawP()};A.onpause=()=>{if(!pq?.over)remember();drawP()};
+A.onerror=()=>{if(!pq||pq.fresh)return;want=want??A.currentTime;const c=nowCh();$("aue").innerHTML=`${navigator.onLine?"This chapter did not play.":"You are not connected to the internet."} Tap Play to try again, or <a target="_blank" rel="noopener" href="https://www.biblegateway.com/audio/mclean/kjv/${CODE[c.n]}.${c.c}">listen on Bible Gateway</a>.`;
+ // keep the place: the next Play loads the same spot again
+ pq.fresh=true;drawP();if(!$("audl").open)$("mini").hidden=false};
+$("aup").onclick=toggle;$("minip").onclick=()=>{if(pq.fresh)load(pq.i,want??pq.q[pq.i].from);else A.paused?A.play().catch(()=>{}):A.pause()};$("minit").onclick=()=>{au={...pq};drawA();$("audl").showModal()};
+$("minix").onclick=()=>{A.pause();remember();pq.fresh=true;want=A.currentTime;$("mini").hidden=true};
+$("aub").onclick=()=>skip(-15);$("auf").onclick=()=>skip(30);$("auk").oninput=e=>{if(!same())return;const v=+e.target.value;if(pq.fresh||want!=null)want=v;else A.currentTime=v;drawP()};
+$("aur").onchange=()=>{A.playbackRate=+$("aur").value};
+$("aul").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(!same())pq={...au,i:0};load(+b.dataset.i,+b.dataset.t)};
+if("mediaSession"in navigator)for(const[k,f]of[["play",()=>A.play().catch(()=>{})],["pause",()=>A.pause()],["seekbackward",()=>skip(-15)],["seekforward",()=>skip(30)],["nexttrack",()=>pq&&next()]])try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}
+addEventListener("pagehide",()=>remember());
 $("aud").onclick=()=>{const{id,d}=au,T=get(id).ticks||{},was=T[d];save(id,{ticks:{...T,[d]:was?"":day()}});was?drawA():$("audl").close()};$("aux").onclick=()=>$("audl").close();
 // a change that can be taken back from the bar for a short while
 let back=null,backT;const offer=(t,f)=>{back={t,f};clearTimeout(backT);backT=setTimeout(()=>{back=null;note()},30000);note();scrollTo(0,0)};
@@ -211,7 +248,7 @@ $("asave").onclick=async()=>{const lines=$("bulk").value.split("\n").filter(l=>l
  $("ast").textContent=`${ok} added, ${P.length-N.length} already in your list.`+(left.length?" The rest did not save; try again in a minute.":"")+(bad.length?` ${bad.length} lines had no date code.`:"");$("asave").disabled=false};
 
 (async()=>{
- try{const[r,b]=await Promise.all([fetch("sermons.json"),fetch("bible.json")]);if(!r.ok||!b.ok)throw 0;const J=await r.json(),K=await b.json(),y=s=>s.d?"Sermons of 19"+s.id.slice(0,2):"Not in the sermon plan";
+ try{const[r,b]=await Promise.all([fetch("sermons.json"),fetch("bible.json")]);fetch("verses.json").then(x=>x.json()).then(x=>{VERSES=x;verse()}).catch(()=>{});fetch("audio.json").then(x=>x.json()).then(x=>{AUD=x}).catch(()=>{});if(!r.ok||!b.ok)throw 0;const J=await r.json(),K=await b.json(),y=s=>s.d?"Sermons of 19"+s.id.slice(0,2):"Not in the sermon plan";
   PLANS._nt.r=K.nt;PLANS._bible.r=K.bible;LAST=Math.max(...J.map(s=>s.d||0));
   const inSet=new Set(Object.values(SETS).flat());
   BASE=[...Object.entries(SETS).flatMap(([g,a])=>a.map(i=>({...J.find(s=>s.id===i),g}))),...J.filter(s=>!inSet.has(s.id)).map(s=>({...s,g:y(s)}))]}
