@@ -259,7 +259,7 @@ $("asave").onclick=async()=>{const lines=$("bulk").value.split("\n").filter(l=>l
  draw();
  col=local.items;
  col.onSnapshot(q=>{const n=new Map(q.docs.map(d=>[d.id,d.data()]));for(const id in busy)if(busy[id])my.has(id)?n.set(id,my.get(id)):n.delete(id);my=n;
-  if(!q.metadata.fromCache&&!ready){ready=true;$("pgo").disabled=false;say("");if(!get("_plan").start)$("pedit").onclick();navigator.storage?.persist?.().catch(()=>{});if(dirty.size)flush()}draw()},
+  if(!q.metadata.fromCache&&!ready){ready=true;$("pgo").disabled=false;say("");if(!get("_plan").start){tell();$("pedit").onclick()};navigator.storage?.persist?.().catch(()=>{});if(dirty.size)flush()}draw()},
   ()=>{ready=false;say("This browser is not letting the app save. If you are in private browsing, open the app in a normal window.");draw()});
 })();
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -285,10 +285,18 @@ $("smsg").oninput=wa;$("sx").onclick=()=>$("sdl").close();
 $("sgo").onclick=async()=>{try{await navigator.share({text:$("smsg").value});$("sdl").close()}catch(e){if(e.name!="AbortError")$("sst").textContent="Sharing did not open. Try WhatsApp or Copy."}};
 $("scopy").onclick=async()=>{try{await navigator.clipboard.writeText($("smsg").value);$("sst").textContent="Copied. Paste it into any chat."}catch(e){$("smsg").select();$("sst").textContent="Press and hold the message to copy it."}};
 // installing, updates and the backup reminder share one bar under the header
+// NEWS is shown once after an update; change the id and the words together when there is something to tell people
+const NEWS={id:"2027-01-01-auto",t:"The app has been updated. From now on it updates itself, so you do not need to tap anything."};
+const told=()=>{try{return localStorage.getItem("news")===NEWS.id}catch(e){return true}},tell=()=>{try{localStorage.setItem("news",NEWS.id)}catch(e){}};
+// a new version goes in by itself when nobody is in the middle of something: just after opening, or when the app is put away
+let touched=false;const began=Date.now();for(const k of["pointerdown","keydown"])addEventListener(k,()=>{touched=true},{capture:true,once:true});
+const quiet=()=>!document.querySelector("dialog[open]")&&A.paused&&!dirty.size&&!Object.values(busy).some(Boolean)&&!$("q").value;
+const renew=()=>{if(fresh2&&quiet()&&(document.visibilityState=="hidden"||!touched&&Date.now()-began<20000))fresh2.postMessage("update")};
 let ask=null,fresh2=null,hideNote=false;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 function note(){let t="",b="",f=null,low=false;const P=get("_plan"),n=[...my.values()].filter(d=>d.done).length+Object.keys(PLANS).reduce((a,k)=>a+Object.values(get(k).ticks||{}).filter(Boolean).length,0);
  if(fresh2){t="A new version of the app is ready.";b="Update now";f=()=>fresh2.postMessage("update")}
  else if(back){t=back.t;b="Undo";f=()=>{const u=back.f;back=null;note();u()}}
+ else if(ready&&get("_plan").start&&!told()){t=NEWS.t;b="OK";f=()=>{tell();note()}}
  else if(hideNote){}
  else if(ios&&!standalone){t="On iPhone and iPad, add this app to your Home Screen before you begin: in Safari tap Share, then Add to Home Screen. It keeps its own separate progress.";b="Not now";f=()=>{hideNote=true;note()}}
  else if(ask){t="Put this app on your device so it opens with one tap, even without internet.";b="Install";f=async()=>{const a=ask;ask=null;a.prompt();await a.userChoice;note()}}
@@ -299,6 +307,7 @@ function note(){let t="",b="",f=null,low=false;const P=get("_plan"),n=[...my.val
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;note()});addEventListener("appinstalled",()=>{ask=null;note()});
 if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let going=false;
  navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(had&&!going){going=true;await flush();location.reload()}});
- navigator.serviceWorker.register("sw.js").then(r=>{const w=s=>{if(s&&navigator.serviceWorker.controller){fresh2=s;note()}};w(r.waiting);
+ navigator.serviceWorker.register("sw.js").then(r=>{const w=s=>{if(s&&navigator.serviceWorker.controller){fresh2=s;note();renew()}};w(r.waiting);
+  let last=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")renew();else if(Date.now()-last>18e5){last=Date.now();r.update().catch(()=>{})}});
   r.addEventListener("updatefound",()=>{const s=r.installing;s?.addEventListener("statechange",()=>{if(s.state=="installed")w(s)})})}).catch(()=>{})}
 }
