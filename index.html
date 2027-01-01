@@ -10,13 +10,14 @@
 <noscript><p>This app needs JavaScript to run.</p></noscript>
 <div id="msg" role="status">Opening your saved progress…</div>
 <div class="v" id="v-today"><header class="art" id="art"><img class="jesus" src="images/jesus.jpg" width="368" height="333" alt="Painting of Jesus Christ"><img class="bible" src="images/bible.jpg" width="493" height="440" alt="An open Bible with gilt-edged pages on a wooden table"><p><span id="tdate"></span><span id="tday"></span></p></header>
-<figure class="verse"><blockquote id="vt">I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption id="vr">1 John 2:14</figcaption></figure>
+<figure class="verse"><blockquote id="vt">I have written unto you, young men, because ye are strong, and the word of God abideth in you, and ye have overcome the wicked one.</blockquote><figcaption><span id="vr">1 John 2:14</span><button id="vshare">Share</button></figcaption></figure>
 <div id="note" hidden><div class="in row"><span id="notet"></span><button id="noteb"></button></div></div>
 <main class="in view"><h1>Today</h1><div id="rd"></div><div id="sd"></div><button class="late" id="carry" hidden>Fallen behind? Carry on from today</button>
 <div class="two"><a class="btn go" id="tlisten" target="_blank" rel="noopener">Listen</a><button id="topen">Write my summary</button></div>
+<div class="also"><button class="ch" id="mopen"><span>Verse to memorise</span><small id="mnow"></small></button><button class="ch" id="propen"><span>Prayer list</span><small id="prnow"></small></button></div>
 <h3>This week</h3><u class="meter" id="pu" role="img"><i id="pi"></i></u><p id="pg"></p></main></div>
 <div class="v" id="v-sermons" hidden><header class="cover pic"><img src="images/branham.jpg" width="480" height="500" alt="Brother William Branham in profile, with a streak of light above him"><div class="in"><h1>Sermons</h1><p>Brother William Branham</p></div></header><main class="in view">
-<div class="tools"><input id="q" type="search" placeholder="Search title, place, date or notes" aria-label="Search sermons"><select id="f" aria-label="Show"><option value="all">All sermons</option><option value="todo">Still to hear</option><option value="done">Listened</option><option value="sum">With my summary</option></select><button id="add">Add sermons</button></div>
+<div class="tools"><input id="q" type="search" placeholder="Search title, place, date or notes" aria-label="Search sermons"><select id="f" aria-label="Show"><option value="all">All sermons</option><option value="todo">Still to hear</option><option value="done">Listened</option><option value="sum">With my summary</option><option value="fav">Favourites</option></select><button id="add">Add sermons</button></div>
 <p class="hint">All 1,205 sermons in the plan, in order, and one extra. Tap a series or year to open it.</p><div id="list"></div></main></div>
 <div class="v" id="v-progress" hidden><header class="cover pic"><img src="images/cloud.jpg" width="405" height="412" alt="The ring-shaped cloud photographed in 1963"><div class="in"><h1>Progress</h1><p>The cloud, Life Magazine, 17 May 1963</p></div></header><main class="in view">
 <section><div class="facts"><div><b id="f1">–</b><span id="f1l">listened</span></div><div><b id="f2">–</b><span>day streak</span></div><div><b id="f3">–</b><span>summaries written</span></div></div><p id="ps" style="margin:16px 0"></p><button class="go" id="share">Share my progress</button></section>
@@ -24,6 +25,8 @@
 <section><h2>Progress by series</h2><div class="bars" id="bars"></div></section></main></div>
 <div class="v" id="v-more" hidden><header class="cover"><div class="in"><h1>More</h1></div></header><main class="in view">
 <section><h2>My plans</h2><p style="margin:8px 0 14px">Choose what you follow, your start date and your pace.</p><button class="go" id="pedit">Change my plans</button></section>
+<section><h2>My notebook</h2><p style="margin:8px 0 14px">All your sermon summaries on one page, to read, print or save.</p><button class="go" id="nbopen">Open my notebook</button></section>
+<section><h2>Size of the writing</h2><p style="margin:8px 0 14px">Choose what is easy for you to read.</p><select id="size" aria-label="Size of the writing" style="max-width:260px"><option value="1">Normal</option><option value="1.2">Bigger</option><option value="1.4">Biggest</option></select></section>
 <section><h2>Daily reminder</h2><p style="margin:8px 0 14px">Your phone's calendar can remind you every day. Choose a time, then add it. Before you save, check that it repeats every day and that its alert is on.</p>
 <label for="rtime" style="font-weight:600">Time</label><select id="rtime" style="max-width:200px;display:block;margin:4px 0 14px"></select>
 <div class="row"><a class="btn" id="rgoo" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn" id="rcal" target="_blank" rel="noopener">Add to iPhone or other calendar</a></div><p class="hint" style="margin-top:10px">To change or stop it, edit or delete the event in your calendar.</p></section>
@@ -33,11 +36,11 @@
 <p style="margin-bottom:10px">The recordings and sermon texts belong to Voice of God Recordings. This app holds only titles, dates, places and lengths, and links to where the sermons are published on <a href="https://branham.org/" target="_blank" rel="noopener">branham.org</a>.</p>
 <p style="margin-bottom:10px">The Bible is read by volunteers of <a href="https://librivox.org/" target="_blank" rel="noopener">LibriVox</a>, in the public domain, and plays from archive.org.</p>
 <p style="margin-bottom:10px">The photographs of Brother Branham and of the cloud belong to their owners and are not the work of this app. An owner who would like one credited or removed can <a href="https://github.com/daily-sermons/daily-sermons.github.io/issues" target="_blank" rel="noopener">ask here</a>.</p>
-<p>There is no account. Your ticks and notes stay on your device and are not sent to anyone.</p></section></main></div>
+<p>There is no account. Your ticks, notes and prayers stay on your device and are not sent to anyone. A backup file holds all of them, prayers too, so keep it somewhere private.</p></section></main></div>
 <nav aria-label="Main"><a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Today</a><a href="#sermons"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>Sermons</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9"/></svg>Progress</a><a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</a></nav>
 
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h3 id="dt"></h3><p id="dd"></p></div><button id="dx">Close</button></div><div class="db">
-<div class="row"><button class="go" id="dtick"></button><button id="dnext">Make this next</button><button id="ddel">Remove from list</button></div>
+<div class="row"><button class="go" id="dtick"></button><button id="dfav" aria-pressed="false">Add to favourites</button><button id="dnext">Make this next</button><button id="ddel">Remove from list</button></div>
 <div class="row" id="lk"><a class="btn" id="la" target="_blank" rel="noopener">Listen on branham.org</a><a class="btn" id="lp" target="_blank" rel="noopener">Open the sermon PDF</a></div>
 <div id="dplace"><h3>Where I stopped</h3><div class="place"><div><label for="ph">Hours</label><input id="ph" type="number" inputmode="numeric" min="0" max="12" placeholder="0"></div><div><label for="pm">Minutes</label><input id="pm" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></div><button id="psv">Save my place</button></div><p class="hint" id="pst" role="status" style="margin-top:6px"></p></div>
 <div id="dwhen"><label for="when">Date listened</label><input id="when" type="date"></div>
@@ -62,7 +65,7 @@
 <div><label for="pk">Sermons</label><select id="pk"><option value="pdf">The sermon plan, day by day (about 2 years)</option><option value="day">My own pace: sermons a day</option><option value="week">My own pace: sermons a week</option><option value="min">My own pace: minutes a day</option></select></div>
 <div id="pnw"><label for="pn">How many</label><input id="pn" type="number" inputmode="numeric" min="1" max="600"></div><p id="pv"></p>
 <div class="row"><button class="go" id="pgo">Save my plans</button><span class="hint" id="pe" role="status"></span></div></div></dialog>
-<dialog id="sdl" aria-labelledby="sh"><div class="dh"><h3 id="sh">Share my progress</h3><button id="sx">Close</button></div><div class="db"><div><label for="smsg">Your message</label><textarea id="smsg" style="min-height:190px"></textarea><p class="hint">Change anything you like. Your summaries and notes are never included, and nothing is sent until you choose who to send it to.</p></div>
+<dialog id="sdl" aria-labelledby="sh"><div class="dh"><h3 id="sh">Share my progress</h3><button id="sx">Close</button></div><div class="db"><div><label for="smsg">Your message</label><textarea id="smsg" style="min-height:190px"></textarea><p class="hint">Change anything you like. Your summaries, notes and prayers are never included, and nothing is sent until you choose who to send it to.</p></div>
 <div class="row"><button class="go" id="sgo">Share</button><a class="btn" id="swa" target="_blank" rel="noopener">WhatsApp</a><button id="scopy">Copy</button><span class="hint" id="sst" role="status"></span></div></div></dialog>
 <div id="mini" hidden><button id="minit" aria-label="Open the player"></button><button id="minip" class="go">Play</button><button id="minix">Stop</button></div><audio id="player" preload="none"></audio>
 <dialog id="audl" aria-labelledby="aut"><div class="dh"><div><h3 id="aut"></h3><p id="aus"></p></div><button id="aux">Close</button></div><div class="db">
@@ -72,6 +75,15 @@
 <div id="aul"></div><div class="row"><button class="go" id="aud">Tick this reading</button></div><p class="hint">Needs internet, about half a megabyte a minute. Some recordings hold several chapters, so you may hear the end of the chapter before. Read by LibriVox volunteers and free for everyone.</p></div></dialog>
 <dialog id="cdl" aria-labelledby="ct"><div class="dh"><h3 id="ct">Carry on from today</h3><button id="cx">Close</button></div><div class="db"><p>Missed some days? That is all right. This moves your plan forward so that the next part you have not ticked becomes today's. You skip nothing, and all your ticks and notes stay.</p><div id="cl"></div><div class="row"><button class="go" id="cgo">Move my plans</button><span class="hint" id="ce" role="status"></span></div></div></dialog>
 <dialog id="rdl" aria-labelledby="rt"><div class="dh"><div><h3 id="rt"></h3><p id="rs"></p></div><button id="rx">Close</button></div><div class="db" id="rl" style="gap:0"></div></dialog>
+<dialog id="mdl" aria-labelledby="mt"><div class="dh"><div><h3 id="mt">Verse to memorise</h3><p id="ms"></p></div><button id="mx">Close</button></div><div class="db">
+<div><p id="mv"></p><p id="mr"></p></div><p class="hint" id="mh" role="status"></p>
+<div class="row"><button id="mless">Hide fewer</button><button id="mmore">Hide more</button><button class="go" id="mknow">I know it</button></div>
+<div><h3>Other verses</h3><div id="ml"></div></div></div></dialog>
+<dialog id="prdl" aria-labelledby="prh"><div class="dh"><div><h3 id="prh">Prayer list</h3><p>Only on this device, for you alone</p></div><button id="prx">Close</button></div><div class="db">
+<div><label for="prt">What would you like to pray for?</label><textarea id="prt" class="sm" maxlength="1000"></textarea><div class="row" style="margin-top:10px"><button class="go" id="pradd">Add to my list</button><span class="hint" id="prs" role="status"></span></div></div><div id="prl"></div></div></dialog>
+<dialog id="nbdl" aria-labelledby="nbh"><div class="dh"><div><h3 id="nbh">My notebook</h3><p id="nbs"></p></div><button id="nbx">Close</button></div><div class="db"><div class="row"><button class="go" id="nbprint">Print</button><button id="nbsave">Save as a file</button><span class="hint" id="nbst" role="status"></span></div><div id="nbl"></div></div></dialog>
+<dialog id="vdl" aria-labelledby="vh"><div class="dh"><h3 id="vh">Share this verse</h3><button id="vx">Close</button></div><div class="db"><img id="vimg" alt=""><div class="row"><button class="go" id="vgo">Share picture</button><button id="vsave">Save picture</button><span class="hint" id="vst" role="status"></span></div></div></dialog>
+<div id="paper"></div>
 <script src="store.js"></script>
 <script src="app.js"></script>
 </body></html>

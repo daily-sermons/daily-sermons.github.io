@@ -1,5 +1,5 @@
 // Saves everything in this browser only (IndexedDB). Nothing is sent anywhere.
-// Each item is one record: a sermon code, "_plan", "_nt" or "_bible".
+// Each item is one record: a sermon code, "_plan", "_nt", "_bible", "_verse" (verses known) or "_pray".
 window.local = (() => {
   const wrap = r => new Promise((y, n) => { r.onsuccess = () => y(r.result); r.onerror = () => n(r.error); });
   const fail = e => ({ code: e?.name === "QuotaExceededError" ? "quota_exceeded" : "unavailable", message: String(e) });
@@ -45,7 +45,7 @@ window.local = (() => {
     onSnapshot(next, error) { listeners.push(next); tell().catch(e => error(fail(e))); }
   };
   async function save({ filename, data }) {
-    const file = new File([data], filename, { type: filename.endsWith(".json") ? "application/json" : "text/plain" });
+    const file = new File([data], filename, { type: filename.endsWith(".json") ? "application/json" : filename.endsWith(".png") ? "image/png" : "text/plain" });
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (ios && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
     const a = document.createElement("a");

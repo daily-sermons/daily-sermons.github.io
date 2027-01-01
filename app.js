@@ -73,7 +73,8 @@ function week(L,H){const P=plan(),dow=(new Date().getDay()+6)%7;
 const meta=s=>[s.d?"Day "+s.d:"",s.p,s.m?s.m+" min":""].filter(Boolean).join(" · ");
 
 // a verse for the youths each day, in order from 1 January 2027; the same one for everybody
-let VERSES=[];function verse(){const t=new Date(),n=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(2027,0,1))/864e5);
+const since=s=>{const[y,m,d]=s.split("-");return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2027,0,1))/864e5)};
+let VERSES=[];function verse(){const n=since(day());
  // the painting and the Bible photo take turns
  $("art").classList.toggle("turn",n%2==0);if(!VERSES.length)return;const v=VERSES[(n%VERSES.length+VERSES.length)%VERSES.length];
  if($("vr").textContent!==v[1]){$("vt").textContent=v[0];$("vr").textContent=v[1]}$("vt").classList.toggle("long",v[0].length>190)}
@@ -95,13 +96,13 @@ function draw(){
  const H=heard(L),set=new Set([...D.map(s=>get(s.id).done),...Object.keys(H).filter(k=>H[k]>0)]);let k=0,i=set.has(td)?0:1;while(set.has(day(ago(i)))){k++;i++}
  $("f1").textContent=ready?D.length:"–";$("f1l").textContent=`of ${L.length} listened`;$("f2").textContent=ready?k:"–";$("f3").textContent=ready?L.filter(s=>wrote(get(s.id))).length:"–";
  $("days").innerHTML=[...Array(14)].map((_,j)=>{const d=ago(13-j),on=set.has(day(d));return `<div class="${on?"on":""}${j==13?" now":""}" title="${on?"Listened":"Nothing saved"}"><i></i>${d.toLocaleDateString(undefined,{weekday:"short"})}<br>${d.getDate()}</div>`}).join("");
- drawB();
+ drawB();also();
  const G=[...new Set(L.map(s=>s.g))];
  $("bars").innerHTML=G.map(g=>{const x=L.filter(s=>s.g===g),c=x.filter(s=>get(s.id).done).length;return `<div><p><span>${esc(g)}</span><b>${c} of ${x.length}</b></p><u class="meter"><i style="width:${c/x.length*100}%"></i></u></div>`}).join("");
  const q=$("q").value.trim().toLowerCase(),f=$("f").value;
- const V=L.filter(s=>{const d=get(s.id);return(f=="all"||(f=="todo"&&!d.done)||(f=="done"&&d.done)||(f=="sum"&&wrote(d)))&&(!q||(s.id+" "+s.t+" "+nice(s.id)+" "+(s.p||"")+" "+FLD.map(k=>d[k]||"").join(" ")).toLowerCase().includes(q))});
+ const V=L.filter(s=>{const d=get(s.id);return(f=="all"||(f=="todo"&&!d.done)||(f=="done"&&d.done)||(f=="sum"&&wrote(d))||(f=="fav"&&d.fav))&&(!q||(s.id+" "+s.t+" "+nice(s.id)+" "+(s.p||"")+" "+FLD.map(k=>d[k]||"").join(" ")).toLowerCase().includes(q))});
  const act=document.activeElement?.dataset?.k,hunt=q||f!="all";let room=200;
- const item=s=>{const d=get(s.id);return `<div class="s ${d.done?"done":""}"><button class="ck" data-k="c${s.id}" data-tick="${s.id}" role="checkbox" aria-checked="${!!d.done}" aria-label="Listened: ${esc(s.t)}" ${ready?"":"disabled"}><i>${d.done?"✓":""}</i></button><button class="op" data-k="o${s.id}" data-open="${s.id}">${esc(s.t)}<small>${esc(s.id)} · ${d.done?"Listened "+esc(fmt(d.done)):esc([nice(s.id),meta(s)].filter(Boolean).join(" · "))+(d.at?" · Stopped at "+hm(d.at):"")}${wrote(d)?" · Summary":""}${d.notes?" · Notes":""}</small></button></div>`};
+ const item=s=>{const d=get(s.id);return `<div class="s ${d.done?"done":""}"><button class="ck" data-k="c${s.id}" data-tick="${s.id}" role="checkbox" aria-checked="${!!d.done}" aria-label="Listened: ${esc(s.t)}" ${ready?"":"disabled"}><i>${d.done?"✓":""}</i></button><button class="op" data-k="o${s.id}" data-open="${s.id}">${esc(s.t)}<small>${esc(s.id)} · ${d.done?"Listened "+esc(fmt(d.done)):esc([nice(s.id),meta(s)].filter(Boolean).join(" · "))+(d.at?" · Stopped at "+hm(d.at):"")}${wrote(d)?" · Summary":""}${d.notes?" · Notes":""}${d.fav?" · Favourite":""}</small></button></div>`};
  $("list").innerHTML=G.map(g=>{const x=V.filter(s=>s.g===g);if(!x.length)return"";const o=q?room>0:opened.has(g),y=o?x.slice(0,q?room:x.length):[];if(q)room-=y.length;
   return `<button class="grp" data-k="g${esc(g)}" data-g="${esc(g)}" aria-expanded="${o}"><span>${esc(g)}</span><span>${hunt?x.length+" found":x.filter(s=>get(s.id).done).length+" of "+x.length} ${o?"−":"+"}</span></button>`+y.map(item).join("")+(o&&y.length<x.length?`<p class="hint">Type more to narrow this down.</p>`:"")}).join("")||`<p style="padding:24px 0">No sermons match. Clear the search or choose All sermons.</p>`;
  const W=week(L,H),unit=W.P.k=="min"?"minutes":"sermons",F=finish(W.P,L),go=Math.max(0,W.goal-W.got),num=x=>x+" "+(x==1?unit.slice(0,-1):unit);
@@ -190,7 +191,7 @@ function head(){const s=all().find(x=>x.id===cur);if(!s)return;const d=get(cur);
  $("dt").textContent=s.t;$("dd").textContent=[s.id,nice(s.id),meta(s)].filter(Boolean).join(" · ");
  $("lk").hidden=s.g===MINE;if(s.g!==MINE){$("la").hidden=!!s.x;$("la").href=listen(s);$("lp").href="https://s3.amazonaws.com/download.branham.org/pdf/ENG/"+encodeURIComponent(s.f||s.id+" "+s.t+" VGR.pdf")}
  $("dplace").hidden=!!d.done;$("psv").disabled=!ready;if(!pl){$("ph").value=d.at?Math.floor(d.at/60):"";$("pm").value=d.at?d.at%60:""}
- $("dtick").textContent=d.done?"Undo tick":"Tick as listened";$("dtick").disabled=$("dnext").disabled=$("ddel").disabled=!ready;for(const k of FLD)$(k).disabled=!ready;
+ $("dtick").textContent=d.done?"Undo tick":"Tick as listened";$("dfav").textContent=d.fav?"Remove from favourites":"Add to favourites";$("dfav").setAttribute("aria-pressed",!!d.fav);$("dfav").disabled=$("dtick").disabled=$("dnext").disabled=$("ddel").disabled=!ready;for(const k of FLD)$(k).disabled=!ready;
  $("dnext").hidden=!!d.done;$("ddel").hidden=s.g!==MINE;$("dwhen").hidden=!d.done;if(document.activeElement!==$("when"))$("when").value=d.done||"";
  for(const k of FLD)if(!dirty.has(k)&&document.activeElement!==$(k))$(k).value=d[k]||"";
  const m=d.sum,ul=(h,a)=>a?.length?`<h4>${h}</h4><ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
@@ -229,17 +230,19 @@ $("pgo").onclick=async()=>{const f=form();if(!okn(f)){$("pe").textContent="Choos
  if(moved)for(const id in PLANS)if(get(id).start&&!await save(id,{start:""})){$("pe").textContent="Not saved. Try again.";return}
  if(await save("_plan",{...f,...(moved?{sstart:""}:{}),from:same?P.from:day(),show:{_nt:$("s_nt").checked,_bible:$("s_bible").checked}}))$("pdl").close();else $("pe").textContent="Not saved. Try again."};
 // backup
-const DATE=/^\d{4}-\d\d-\d\d$/,KEY=/^(\d\d-\d{4}[A-Z]?|_plan|_nt|_bible)$/;
-const give=async(filename,data)=>{try{await local.save({filename,data});$("bst").textContent=filename+" is ready. Keep it somewhere safe, such as your email or Google Drive.";return true}
- catch(e){$("bst").textContent="The file was not saved. Tap the button to try again.";return false}};
+const DATE=/^\d{4}-\d\d-\d\d$/,KEY=/^(\d\d-\d{4}[A-Z]?|_plan|_nt|_bible|_verse|_pray)$/;
+const give=async(filename,data,st="bst")=>{try{await local.save({filename,data});$(st).textContent=filename+" is ready. Keep it somewhere safe, such as your email or Google Drive.";return true}
+ catch(e){$(st).textContent="The file was not saved. Tap the button to try again.";return false}};
 $("bsave").onclick=async()=>{if(ready&&await give("sermon-backup-"+day()+".json",JSON.stringify({app:"daily-sermon-listener",saved:day(),items:Object.fromEntries(my)},null,1)))save("_plan",{backup:day()})};
 $("have").onclick=()=>$("bfile").click();
-$("bread").onclick=()=>{const x=all().filter(s=>FLD.some(k=>get(s.id)[k]?.trim()));if(!x.length){$("bst").textContent="You have not written any summaries yet.";return}
- give("my-sermon-summaries-"+day()+".txt",x.map(s=>{const d=get(s.id);return s.t+"\n"+[s.id,nice(s.id),d.done?"Listened "+fmt(d.done):""].filter(Boolean).join(" · ")+"\n"+FLD.filter(k=>d[k]?.trim()).map(k=>"\n"+document.querySelector(`label[for=${k}]`).textContent+"\n"+d[k].trim()+"\n").join("")}).join("\n----------------------------------------\n\n"))};
+const readable=(st="bst")=>{const x=all().filter(s=>FLD.some(k=>get(s.id)[k]?.trim()));if(!x.length){$(st).textContent="You have not written any summaries yet.";return}
+ give("my-sermon-summaries-"+day()+".txt",x.map(s=>{const d=get(s.id);return s.t+"\n"+[s.id,nice(s.id),d.done?"Listened "+fmt(d.done):""].filter(Boolean).join(" · ")+"\n"+FLD.filter(k=>d[k]?.trim()).map(k=>"\n"+document.querySelector(`label[for=${k}]`).textContent+"\n"+d[k].trim()+"\n").join("")}).join("\n----------------------------------------\n\n"),st)};$("bread").onclick=()=>readable();
 function clean(id,d){const o={},str=(k,n)=>{if(typeof d[k]=="string"&&d[k].trim())o[k]=d[k].slice(0,n)};if(!d||typeof d!="object")return o;
  if(id=="_plan"){if(KEY.test(d.next))o.next=d.next;if(DATE.test(d.start))o.start=d.start;if(DATE.test(d.sstart))o.sstart=d.sstart;if(d.show)o.show={_nt:d.show._nt!==false,_bible:d.show._bible!==false};if(["pdf","day","week","min"].includes(d.k)&&d.n>=1&&d.n<=600){o.k=d.k;o.n=Math.round(d.n);if(DATE.test(d.from))o.from=d.from}return o}
  if(PLANS[id]){const l=Object.entries(d.ticks||{}).filter(([k,v])=>+k>=1&&+k<=(d.pace?1189:PLANS[id].r.length)&&DATE.test(v));if(l.length)o.ticks=Object.fromEntries(l);if(DATE.test(d.start))o.start=d.start;const f=Array.isArray(d.fin)?d.fin.filter(x=>DATE.test(x)):[];if(f.length)o.fin=f;const P=d.pace;if(P&&(PACE[id][P.k]||P.k=="own"&&P.n>=1&&P.n<=50)&&/^[\d,-]{0,6000}$/.test(P.had||""))o.pace={k:P.k,n:Math.round(P.n)||0,had:P.had||""};return o}
- for(const k of FLD)str(k,40000);str("title",200);if(DATE.test(d.done))o.done=d.done;if(d.at>0&&d.at<=900)o.at=Math.round(d.at);
+ if(id=="_verse"){const l=Object.entries(d.known||{}).filter(([k,v])=>/^[\w :–-]{4,40}$/.test(k)&&DATE.test(v));if(l.length)o.known=Object.fromEntries(l);return o}
+ if(id=="_pray"){const l=Object.entries(d.list||{}).filter(([k,v])=>/^p\w{1,30}$/.test(k)&&v&&typeof v.t=="string"&&v.t.trim()&&DATE.test(v.on)).map(([k,v])=>[k,{t:v.t.slice(0,1000),on:v.on,ans:DATE.test(v.ans)?v.ans:"",how:typeof v.how=="string"?v.how.slice(0,1000):""}]);if(l.length)o.list=Object.fromEntries(l);return o}
+ for(const k of FLD)str(k,40000);str("title",200);if(d.fav===true)o.fav=true;if(DATE.test(d.done))o.done=d.done;if(d.at>0&&d.at<=900)o.at=Math.round(d.at);
  if(d.log&&typeof d.log=="object"){const l=Object.entries(d.log).filter(([k,v])=>DATE.test(k)&&v>=0&&v<=900);if(l.length)o.log=Object.fromEntries(l)}
  const m=d.sum;if(m&&typeof m.overview=="string"){const a=v=>Array.isArray(v)?v.filter(z=>typeof z=="string"):[];o.sum={overview:m.overview,points:a(m.points),scriptures:a(m.scriptures),quotes:a(m.quotes),questions:a(m.questions),from:m.from=="notes"?"notes":"text"}}return o}
 $("bput").onclick=()=>$("bfile").click();
@@ -247,6 +250,8 @@ $("bfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f|
  // the first version of this app had one fixed start date; its backups do not name it
  J.items._plan={start:"2027-01-01",...J.items._plan};const fresh=![...my].some(([id,d])=>d.done||d.at||PLANS[id]&&(d.fin?.length||d.pace?.had||Object.values(d.ticks||{}).some(Boolean)));
  const todo=[];for(const[id,d]of Object.entries(J.items)){if(!KEY.test(id))continue;const have=id=="_plan"&&fresh?{}:get(id),c=clean(id,d),n={};
+  // known verses and prayers are joined one by one; a prayer removed here stays removed
+  const k2=id=="_verse"?"known":id=="_pray"?"list":"";if(k2){const h=have[k2]||{},add=Object.entries(c[k2]||{}).filter(([k])=>!(k in h)||k2=="known"&&!h[k]);if(add.length)todo.push([id,{[k2]:{...h,...Object.fromEntries(add)}}]);continue}
   // moved dates only make sense with the start date and the reading they belong to
   if(id=="_plan"&&have.start)delete c.sstart;
   if(PLANS[id]){const a=c.fin?.length||0,b=have.fin?.length||0;if(a<b)continue;const was=readSet(id);if(!Object.keys(c).length)continue;
@@ -263,6 +268,7 @@ $("rd").onclick=$("rl").onclick=bclick;$("rx").onclick=()=>$("rdl").close();$("r
 $("odel").onclick=()=>save(cur,{sum:null});
 $("dx").onclick=()=>$("dlg").close();$("dlg").onclose=()=>{flush();cur=null};
 $("dtick").onclick=()=>tick(cur);$("when").onchange=e=>{if(e.target.value&&e.target.value<=day())save(cur,{done:e.target.value});else head()};
+$("dfav").onclick=()=>save(cur,{fav:!get(cur).fav});
 $("dnext").onclick=()=>{save("_plan",{next:cur});$("dlg").close()};
 let sure=0;$("ddel").onclick=async()=>{if(Date.now()-sure>4000){sure=Date.now();$("ddel").textContent="Tap again to remove it and your summary";setTimeout(()=>$("ddel").textContent="Remove from list",4000);return}
  const id=cur;dirty=new Set();$("dlg").close();try{await chain[id];await col.doc(id).delete();my.delete(id);draw()}catch(e){say("That was not removed. Try again.")}};
@@ -282,7 +288,7 @@ $("asave").onclick=async()=>{const lines=$("bulk").value.split("\n").filter(l=>l
  $("ast").textContent=`${ok} added, ${P.length-N.length} already in your list.`+(left.length?" The rest did not save; try again in a minute.":"")+(bad.length?` ${bad.length} lines had no date code.`:"");$("asave").disabled=false};
 
 (async()=>{
- try{const[r,b]=await Promise.all([fetch("sermons.json"),fetch("bible.json")]);fetch("verses.json").then(x=>x.json()).then(x=>{VERSES=x;verse()}).catch(()=>{});fetch("audio.json").then(x=>x.json()).then(x=>{AUD=x}).catch(()=>{});if(!r.ok||!b.ok)throw 0;const J=await r.json(),K=await b.json(),y=s=>s.d?"Sermons of 19"+s.id.slice(0,2):"Not in the sermon plan";
+ try{const[r,b]=await Promise.all([fetch("sermons.json"),fetch("bible.json")]);fetch("verses.json").then(x=>x.json()).then(x=>{VERSES=x;verse();also()}).catch(()=>{});fetch("audio.json").then(x=>x.json()).then(x=>{AUD=x}).catch(()=>{});if(!r.ok||!b.ok)throw 0;const J=await r.json(),K=await b.json(),y=s=>s.d?"Sermons of 19"+s.id.slice(0,2):"Not in the sermon plan";
   PLANS._nt.r=K.nt;PLANS._bible.r=K.bible;LAST=Math.max(...J.map(s=>s.d||0));
   const inSet=new Set(Object.values(SETS).flat());
   BASE=[...Object.entries(SETS).flatMap(([g,a])=>a.map(i=>({...J.find(s=>s.id===i),g}))),...J.filter(s=>!inSet.has(s.id)).map(s=>({...s,g:y(s)}))]}
@@ -299,6 +305,71 @@ const two=n=>String(n).padStart(2,"0");$("rtime").innerHTML=[...Array(48)].map((
 const remind=()=>{const v=$("rtime").value,d=day(ago(-1)).replace(/-/g,""),z=Intl.DateTimeFormat().resolvedOptions().timeZone;$("rcal").href="remind/"+v+".ics";
  $("rgoo").href="https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:"Time for today's sermon and Bible reading",details:"Open the app: https://daily-sermons.github.io/",dates:`${d}T${v}00/${d}T${v.slice(0,2)}${v[2]=="0"?"15":"45"}00`,recur:"RRULE:FREQ=DAILY",...(z?{ctz:z}:{})})};
 $("rtime").onchange=remind;remind();if(ios)$("rcal").after($("rgoo"));
+// size of the writing, kept for this device only
+const grow=v=>document.documentElement.style.setProperty("--z",v);try{const v=localStorage.getItem("size");if(["1.2","1.4"].includes(v)){$("size").value=v;grow(v)}}catch(e){}
+$("size").onchange=()=>{grow($("size").value);try{localStorage.setItem("size",$("size").value)}catch(e){}};
+
+// a verse to memorise each week, from Monday, the same for everybody; more words are hidden each day
+let mem=null;const pool=()=>VERSES.filter(v=>v[0].length<=150),weekNo=(s=day())=>Math.max(0,Math.floor((since(s)+4)/7)),weekly=(w=weekNo())=>{const p=pool();return p[w%p.length]},knows=r=>get("_verse").known?.[r]||"";
+function also(){const v=VERSES.length&&weekly();$("mnow").textContent=v?v[1]+(knows(v[1])?" ✓":""):"";const l=prayers(),o=l.filter(x=>!x.ans).length;$("prnow").textContent=!ready?"":l.length?`${o} to pray for`:"Start one";$("mopen").disabled=!v;if(mem&&$("mdl").open)drawM()}
+// the words go in the same mixed order every time, so a word once hidden stays hidden as more go
+function hiding(ref,N){const r=i=>{let h=7;for(const c of ref+i)h=(h*31+c.charCodeAt(0))>>>0;h^=h>>>15;return Math.imul(h,2654435761)>>>0};return[...Array(N).keys()].sort((a,b)=>r(a)-r(b)||a-b)}
+function drawM(){const[t,r]=mem.v,W=t.split(" "),n=Math.round(W.length*mem.lv/6),hid=new Set(hiding(r,W.length).slice(0,n)),on=knows(r);
+ $("ms").textContent=r===weekly()[1]?"This week's verse":"Another verse";$("mr").textContent=r;
+ $("mv").innerHTML=W.map((w,i)=>{if(!hid.has(i)||mem.peek.has(i))return esc(w);const m=w.match(/^([^\w]*)(.*?)([^\w]*)$/);return `${esc(m[1])}<button class="gap" data-w="${i}" aria-label="Hidden word, tap to see it" style="width:${Math.max(1.2,m[2].length*.5)}em"></button>${esc(m[3])}`}).join(" ");
+ $("mh").textContent=on?`You know this one since ${fmt(on)}. Well done!`:!n?"Read it aloud three times, then hide some words.":n==W.length?"Every word is hidden. Say it aloud, then tap I know it.":`${n} of ${W.length} words are hidden. Say the whole verse aloud. Tap a gap to see its word.`;
+ $("mless").disabled=!mem.lv;$("mmore").disabled=mem.lv>=6;$("mknow").textContent=on?"Undo: I know it":"I know it";$("mknow").disabled=!ready;
+ const now=weekNo(),refs=new Set();for(let w=now;w>=Math.min(now,weekNo(base()))&&refs.size<pool().length;w--)refs.add(weekly(w)[1]);for(const k in get("_verse").known||{})if(knows(k))refs.add(k);refs.delete(r);
+ $("ml").innerHTML=[...refs].filter(x=>VERSES.some(v=>v[1]===x)).map(x=>`<button class="ch" data-r="${esc(x)}"><span>${esc(x)}</span><small>${knows(x)?"I know it ✓":"Practise"}</small></button>`).join("")||'<p class="hint">A new verse comes every Monday. Earlier ones stay here so that you can practise them.</p>'}
+// this week's verse starts with all its words on Monday and ends with none on Sunday
+const pick=(v,lv)=>{mem={v,lv,peek:new Set()};drawM()};
+$("mopen").onclick=()=>{const v=weekly();pick(v,knows(v[1])?0:((since(day())+4)%7+7)%7);$("mdl").showModal();$("mdl").scrollTop=0};$("mx").onclick=()=>$("mdl").close();
+$("mless").onclick=()=>pick(mem.v,mem.lv-1);$("mmore").onclick=()=>pick(mem.v,mem.lv+1);
+$("mv").onclick=e=>{const b=e.target.closest("[data-w]");if(b){mem.peek.add(+b.dataset.w);drawM()}};
+$("mknow").onclick=()=>{const r=mem.v[1];save("_verse",{known:{...get("_verse").known,[r]:knows(r)?"":day()}})};
+$("ml").onclick=e=>{const b=e.target.closest("[data-r]");if(b){pick(VERSES.find(v=>v[1]===b.dataset.r),0);$("mdl").scrollTop=0}};
+
+// the prayer list: a removed prayer leaves an empty place so that an old backup does not bring it back
+let edit="",sureP="";const prayers=()=>Object.entries(get("_pray").list||{}).filter(([,x])=>x).map(([id,x])=>({id,...x})),putP=(id,x)=>save("_pray",{list:{...get("_pray").list,[id]:x}});
+function drawR(){const l=prayers(),by=k=>(a,b)=>a[k]<b[k]?1:a[k]>b[k]?-1:a.id<b.id?1:-1;
+ const row=x=>`<div class="s ${x.ans?"done":""}"><button class="ck" data-pt="${x.id}" role="checkbox" aria-checked="${!!x.ans}" aria-label="Answered: ${esc(x.t.slice(0,80))}"><i>${x.ans?"✓":""}</i></button><button class="op" data-pe="${x.id}" aria-expanded="${edit===x.id}"><span class="pre">${esc(x.t)}</span><small>${x.ans?"Answered "+esc(fmt(x.ans)):"Since "+esc(fmt(x.on))}</small>${x.how?`<small class="pre">${esc(x.how)}</small>`:""}</button></div>`+
+  (edit===x.id?`<div class="ped"><label for="pet">My prayer</label><textarea id="pet" class="sm" maxlength="1000">${esc(x.t)}</textarea>${x.ans?`<label for="peh">How God answered</label><textarea id="peh" class="sm" maxlength="1000">${esc(x.how)}</textarea>`:""}<div class="row"><button class="go" data-ps="${x.id}">Save</button><button data-pr="${x.id}">Remove</button></div></div>`:"");
+ const a=l.filter(x=>!x.ans).sort(by("on")),b=l.filter(x=>x.ans).sort(by("ans"));
+ $("prl").innerHTML=(a.length?`<h3>Praying for</h3><p class="hint">Tick one when God has answered it. Tap the words to change them.</p>`+a.map(row).join(""):l.length?"":'<p class="hint">Your list is empty. Write your first prayer above.</p>')+(b.length?`<h3 style="margin-top:26px">Answered</h3>`+b.map(row).join(""):"")}
+$("propen").onclick=()=>{if(!ready)return;edit="";$("prs").textContent="";drawR();$("prdl").showModal();$("prdl").scrollTop=0};$("prx").onclick=()=>$("prdl").close();
+$("pradd").onclick=async()=>{const t=$("prt").value.trim();if(!t){$("prs").textContent="Write your prayer first.";return}$("pradd").disabled=true;
+ const ok=await putP("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{t,on:day(),ans:"",how:""});$("pradd").disabled=false;if(ok)$("prt").value="";$("prs").textContent=ok?"Added.":"Not saved. Try again.";drawR()};
+$("prl").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const{pt,pe,ps,pr}=b.dataset,id=pt||pe||ps||pr,x=get("_pray").list?.[id];if(!x)return;let ok=true;
+ // words being typed in an open prayer are kept whatever is tapped next
+ const E=edit&&get("_pray").list?.[edit];if(E&&!pr){const t=$("pet").value.trim()||E.t,how=$("peh")?$("peh").value.trim():E.how;if(t!==E.t||how!==E.how)ok=await putP(edit,{...E,t,how})}
+ if(!ok){$("prs").textContent="Not saved. Try again.";return}const y=get("_pray").list[id];
+ if(pt){ok=await putP(id,{...y,ans:y.ans?"":day()});edit=y.ans?"":id}
+ else if(pe)edit=edit===id?"":id;else if(ps)edit="";
+ else if(pr){if(sureP!==id){sureP=id;b.textContent="Tap again to remove it";setTimeout(()=>{sureP="";if(b.isConnected)b.textContent="Remove"},4000);return}ok=await putP(id,null);edit="";sureP=""}
+ $("prs").textContent=ok?"":"Not saved. Try again.";drawR();if(pt&&edit)$("peh")?.focus({preventScroll:true})};
+$("prdl").onclose=async()=>{const E=edit&&get("_pray").list?.[edit];if(E&&$("pet")){const t=$("pet").value.trim()||E.t,how=$("peh")?$("peh").value.trim():E.how;if(t!==E.t||how!==E.how)await putP(edit,{...E,t,how})}edit=""};
+
+// the notebook: every summary on one page, the newest listening first
+$("nbopen").onclick=()=>{const x=all().filter(s=>FLD.some(k=>get(s.id)[k]?.trim())).sort((a,b)=>{const p=get(a.id).done||"9",q=get(b.id).done||"9";return p<q?1:p>q?-1:0});
+ $("nbs").textContent=x.length?`${x.length} ${x.length==1?"sermon":"sermons"}`:"";$("nbprint").hidden=$("nbsave").hidden=!x.length;$("nbst").textContent="";
+ $("nbl").innerHTML=x.map(s=>{const d=get(s.id);return `<article><h3>${esc(s.t)}</h3><p class="hint">${esc([nice(s.id),s.p,d.done?"Listened "+fmt(d.done):""].filter(Boolean).join(" · "))}</p>${FLD.filter(k=>d[k]?.trim()).map(k=>`<h4>${esc(document.querySelector(`label[for=${k}]`).textContent)}</h4><p class="pre">${esc(d[k].trim())}</p>`).join("")}</article>`}).join("")||"<p>Your notebook is empty. Open a sermon and write your summary, and it will be here.</p>";
+ $("nbdl").showModal();$("nbdl").scrollTop=0};
+$("nbx").onclick=()=>$("nbdl").close();$("nbdl").onclose=()=>{document.body.classList.remove("prints");$("paper").innerHTML=""};$("nbsave").onclick=()=>readable("nbst");
+$("nbprint").onclick=()=>{$("paper").innerHTML="<h1>My sermon notebook</h1>"+$("nbl").innerHTML;document.body.classList.add("prints");try{print()}catch(e){$("nbst").textContent="Printing did not open. Use Save as a file."}};
+
+// today's verse as a picture: black cover, gilt line, red ribbon
+let shot=null;async function paint(t,r){const S=1080,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),F=(w,n)=>`${w} ${n}px Newsreader, Georgia, serif`;
+ try{await Promise.all([document.fonts.load(F(500,60)),document.fonts.load(F(600,40))])}catch(e){}
+ g.fillStyle="#1c1b1a";g.fillRect(0,0,S,S);g.strokeStyle="#b8923f";g.lineWidth=6;g.strokeRect(45,45,S-90,S-90);g.lineWidth=2;g.strokeRect(60,60,S-120,S-120);
+ g.fillStyle="#b3152a";g.beginPath();g.moveTo(880,0);g.lineTo(944,0);g.lineTo(944,210);g.lineTo(912,178);g.lineTo(880,210);g.fill();
+ let n=84,L;for(;;n-=2){g.font=F(500,n);L=[""];for(const w of t.split(" ")){const x=(L[L.length-1]+" "+w).trim();g.measureText(x).width>820?L.push(w):L[L.length-1]=x}if(L.length*n*1.28<=590||n<=34)break}
+ const H=L.length*n*1.28,y=250+(620-H)/2;g.fillStyle="#fff";g.textBaseline="middle";L.forEach((l,i)=>g.fillText(l,130,y+n*1.28*(i+.5)));
+ g.fillStyle="#d9b665";g.font=F(600,48);g.fillText(r,130,Math.min(905,y+H+52));g.fillStyle="#b5afa5";g.font=F(500,30);g.fillText("daily-sermons.github.io",130,972);return c}
+$("vshare").onclick=async()=>{const t=$("vt").textContent,r=$("vr").textContent;let c;try{c=await paint(t,r)}catch(e){return}$("vimg").src=c.toDataURL("image/png");$("vimg").alt=`${t} ${r}`;const b=await new Promise(y=>c.toBlob(y,"image/png"));shot=b&&new File([b],"verse-"+day()+".png",{type:"image/png"});
+ $("vst").textContent="";let can=false;try{can=!!shot&&!!navigator.canShare?.({files:[shot]})}catch(e){}$("vgo").hidden=!can;if(!$("vdl").open)$("vdl").showModal()};
+$("vgo").onclick=async()=>{try{await navigator.share({files:[shot]});$("vdl").close()}catch(e){if(e.name!="AbortError")$("vst").textContent="Sharing did not open. Save the picture, then send it."}};
+$("vsave").onclick=async()=>{try{await local.save({filename:shot.name,data:shot});$("vst").textContent="The picture is saved."}catch(e){if(e.name!="AbortError")$("vst").textContent="The picture was not saved. Press and hold it instead."}};$("vx").onclick=()=>$("vdl").close();
+
 let seen=day();setInterval(()=>{if(day()!==seen){seen=day();draw()}},60000);
 
 // sharing: a plain message the person can edit; it never holds summaries or notes
@@ -317,11 +388,11 @@ $("sgo").onclick=async()=>{try{await navigator.share({text:$("smsg").value});$("
 $("scopy").onclick=async()=>{try{await navigator.clipboard.writeText($("smsg").value);$("sst").textContent="Copied. Paste it into any chat."}catch(e){$("smsg").select();$("sst").textContent="Press and hold the message to copy it."}};
 // installing, updates and the backup reminder share one bar under the header
 // NEWS is shown once after an update; change the id and the words together when there is something to tell people
-const NEWS={id:"2027-01-01-pace",t:"New: read the Bible at your own pace. Tap More, then Change my plans. The app now also updates itself."};
+const NEWS={id:"2027-01-01-pray",t:"New: a verse to memorise and a prayer list, just below. You can also mark favourite sermons, and under More find your notebook and bigger writing."};
 const told=()=>{try{return localStorage.getItem("news")===NEWS.id}catch(e){return true}},tell=()=>{try{localStorage.setItem("news",NEWS.id)}catch(e){}};
 // a new version goes in by itself when nobody is in the middle of something: just after opening, or when the app is put away
 let touched=false;const began=Date.now();for(const k of["pointerdown","keydown"])addEventListener(k,()=>{touched=true},{capture:true,once:true});
-const quiet=()=>!document.querySelector("dialog[open]")&&A.paused&&!dirty.size&&!Object.values(busy).some(Boolean)&&!$("q").value;
+const quiet=()=>!document.querySelector("dialog[open]")&&A.paused&&!dirty.size&&!$("prt").value&&!Object.values(busy).some(Boolean)&&!$("q").value;
 const renew=()=>{if(fresh2&&quiet()&&(document.visibilityState=="hidden"||!touched&&Date.now()-began<20000))fresh2.postMessage("update")};
 let ask=null,fresh2=null,hideNote=false;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 function note(){let t="",b="",f=null,low=false;const P=get("_plan"),n=[...my.values()].filter(d=>d.done).length+Object.keys(PLANS).reduce((a,k)=>a+Object.values(get(k).ticks||{}).filter(Boolean).length,0);

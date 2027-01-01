@@ -6,7 +6,7 @@ This is a personal project. It is not an official app and is not connected with 
 
 ## Privacy
 
-There are no accounts, cookies or tracking. Ticks and notes are stored only in the browser on each person's device. People should save a backup file from time to time.
+There are no accounts, cookies or tracking. Ticks, notes and prayers are stored only in the browser on each person's device. People should save a backup file from time to time.
 
 ## Where it runs
 
