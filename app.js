@@ -8,10 +8,25 @@ const dayNo=id=>{const[y,m,d]=start(id).split("-"),t=new Date();return Math.roun
 const short=(n,id)=>dateOf(n,start(id)).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const PLANS={_nt:{name:"New Testament in 1 month",r:[]},_bible:{name:"Whole Bible in 6 months",r:[]}};let rp="";
 const shown=id=>get("_plan").show?.[id]!==false,BOOK={_nt:"New Testament",_bible:"Bible"};
-const firstGap=id=>{const T=get(id).ticks||{};return PLANS[id].r.findIndex((_,i)=>!T[i+1])+1},ended=id=>Object.values(get(id).ticks||{}).sort().pop()||"";
+const firstGap=id=>{const T=get(id).ticks||{};return rd(id).findIndex((_,i)=>!T[i+1])+1},ended=id=>Object.values(get(id).ticks||{}).sort().pop()||"";
 // Bible Gateway's short names, for its King James audio pages
 const CODE={"Genesis":"Gen","Exodus":"Exod","Leviticus":"Lev","Numbers":"Num","Deuteronomy":"Deut","Joshua":"Josh","Judges":"Judg","Ruth":"Ruth","1 Samuel":"1Sam","2 Samuel":"2Sam","1 Kings":"1Kgs","2 Kings":"2Kgs","1 Chronicles":"1Chr","2 Chronicles":"2Chr","Ezra":"Ezra","Nehemiah":"Neh","Esther":"Esth","Job":"Job","Psalms":"Ps","Proverbs":"Prov","Ecclesiastes":"Eccl","Song of Solomon":"Song","Isaiah":"Isa","Jeremiah":"Jer","Lamentations":"Lam","Ezekiel":"Ezek","Daniel":"Dan","Hosea":"Hos","Joel":"Joel","Amos":"Amos","Obadiah":"Obad","Jonah":"Jonah","Micah":"Mic","Nahum":"Nah","Habakkuk":"Hab","Zephaniah":"Zeph","Haggai":"Hag","Zechariah":"Zech","Malachi":"Mal","Matthew":"Matt","Mark":"Mark","Luke":"Luke","John":"John","Acts":"Acts","Romans":"Rom","1 Corinthians":"1Cor","2 Corinthians":"2Cor","Galatians":"Gal","Ephesians":"Eph","Philippians":"Phil","Colossians":"Col","1 Thessalonians":"1Thess","2 Thessalonians":"2Thess","1 Timothy":"1Tim","2 Timothy":"2Tim","Titus":"Titus","Philemon":"Phlm","Hebrews":"Heb","James":"Jas","1 Peter":"1Pet","2 Peter":"2Pet","1 John":"1John","2 John":"2John","3 John":"3John","Jude":"Jude","Revelation":"Rev"};
 const chapters=r=>r.split("; ").flatMap(p=>{const m=p.match(/^(.+) (\d+)(?:–(\d+))?$/);return Array.from({length:(m[3]||m[2])-m[2]+1},(_,i)=>({n:m[1],c:+m[2]+i}))});
+// Each Bible plan can be read at another pace. A pace keeps the chapters read before it was chosen ("had", as
+// ranges of chapter numbers) and shares out the rest, so changing it never loses a chapter.
+const PACE={_nt:{m1:31,m2:61,m3:91,m6:182},_bible:{m3:91,m6:182,y1:365,y2:730}},USUAL={_nt:"m1",_bible:"m6"},SPAN={m1:"1 month",m2:"2 months",m3:"3 months",m6:"6 months",y1:"1 year",y2:"2 years"},memo={};
+const whole=id=>memo[id]??=PLANS[id].r.flatMap(chapters),pace=id=>get(id).pace||null,own=id=>pace(id)?.k=="own";
+const unpack=h=>{const o=new Set();for(const p of(h||"").split(",").filter(Boolean)){const[a,z=a]=p.split("-").map(Number);for(let i=a;i<=z;i++)o.add(i)}return o};
+const pack=S=>{const a=[...S].sort((x,y)=>x-y),o=[];for(const i of a){const l=o[o.length-1];l&&l[1]==i-1?l[1]=i:o.push([i,i])}return o.map(([x,y])=>x==y?x:x+"-"+y).join(",")};
+const named=C=>{const o=[];for(const{n,c}of C){const l=o[o.length-1];l&&l[0]==n&&l[2]==c-1?l[2]=c:o.push([n,c,c])}return o.map(([n,a,z])=>n+" "+a+(z>a?"–"+z:"")).join("; ")};
+function share(id,P){const had=unpack(P.had),left=whole(id).map((_,i)=>i).filter(i=>!had.has(i)),L=left.length,D=P.k=="own"?Math.ceil(L/P.n):Math.min(L,PACE[id][P.k]);
+ return Array.from({length:D},(_,i)=>P.k=="own"?left.slice(i*P.n,(i+1)*P.n):left.slice(Math.floor(i*L/D),Math.floor((i+1)*L/D)))}
+// the chapter numbers of each day, and the same days in words
+function days(id){const P=pace(id),key=id+"|"+(P?[P.k,P.n,P.had]:"");if(!whole(id).length)return[];if(memo["d"+id]?.key!==key){let at=0;memo["d"+id]={key,v:P?share(id,P):PLANS[id].r.map(x=>chapters(x).map(()=>at++))}}return memo["d"+id].v}
+function rd(id){const P=pace(id);if(!P)return PLANS[id].r;const d=days(id),m=memo["d"+id];return m.w??=d.map(x=>named(x.map(i=>whole(id)[i])))}
+const readSet=id=>{const o=unpack(pace(id)?.had),T=get(id).ticks||{};days(id).forEach((x,i)=>T[i+1]&&x.forEach(c=>o.add(c)));return o};
+const nm=id=>{const P=pace(id),b=id=="_nt"?"New Testament":"Whole Bible";return P?.k=="own"?`${b}, ${P.n} ${P.n==1?"chapter":"chapters"} a day`:`${b} in ${SPAN[P?.k||USUAL[id]]}`};
+const far=id=>{const T=get(id).ticks||{},R=rd(id);return pace(id)?`${readSet(id).size} of ${whole(id).length} chapters`:`${R.filter((_,i)=>T[i+1]).length} of ${R.length} days`};
 const MINE="Added by me",RE=/^\s*(\d\d-\d{4}[A-Za-z]?)[\s|,:;.\u2013-]+(.+?)\s*$/;
 const parse=(txt,g)=>txt.split("\n").map(l=>l.match(RE)).filter(Boolean).map(m=>({id:m[1].toUpperCase(),t:m[2].slice(0,200),g}));
 let BASE=[];const opened=new Set();
@@ -99,13 +114,14 @@ function draw(){
  if(cur)head();note();
 }
 function drawB(){const act=document.activeElement?.dataset?.b;
- $("rd").innerHTML=Object.entries(PLANS).filter(([id])=>shown(id)).map(([id,B])=>{const N=B.r.length,T=get(id).ticks||{},first=firstGap(id),n=dayNo(id);if(!N)return"";
+ $("rd").innerHTML=Object.entries(PLANS).filter(([id])=>shown(id)).map(([id])=>{const R=rd(id),N=R.length,T=get(id).ticks||{},first=firstGap(id),n=dayNo(id);if(!N)return"";
   if(!first){const x=(get(id).fin||[]).length+1;return `<div class="fin"><h3>Well done!</h3><p>You have read the whole ${BOOK[id]}${x>1?` ${x} times`:""}. Finished on ${esc(fmt(ended(id)))}.</p><div class="row"><button class="go" data-b="${id}again" data-fin="again" data-p="${id}">Read it again</button>${id=="_nt"&&!shown("_bible")?`<button data-b="ntb" data-fin="bible" data-p="_bible">Start the whole Bible</button>`:""}<button data-b="${id}hide" data-fin="hide" data-p="${id}">Hide this plan</button><button data-b="${id}all" data-all="${id}">See all days</button></div></div>`}
-  const k=n>=1&&n<=N?n:first||N,late=B.r.filter((_,i)=>i+1<k&&!T[i+1]).length,c=B.r.filter((_,i)=>T[i+1]).length;
-  return `<div class="s ${T[k]?"done":""}"><button class="ck" data-b="${id}T${k}" data-p="${id}" data-d="${k}" role="checkbox" aria-checked="${!!T[k]}" aria-label="Read: ${esc(B.r[k-1])}" ${ready?"":"disabled"}><i>${T[k]?"✓":""}</i></button><button class="op" data-b="${id}all" data-all="${id}">${esc(B.r[k-1])}<small>${esc(B.name)} · ${c} of ${N} days${n<1?" · starts "+short(1,id):""}</small></button><span class="do"><a target="_blank" rel="noopener" aria-label="Read ${esc(B.r[k-1])}" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(B.r[k-1].replace(/–/g,"-"))}&version=KJV">Read</a><button data-b="${id}aud" data-aud="${id}" data-d="${k}" aria-label="Listen to ${esc(B.r[k-1])}">Listen</button></span></div>`+
-  (late?`<button class="late" data-b="${id}late" data-all="${id}">${late} earlier ${late==1?"day":"days"} not ticked. Catch up</button>`:"")}).join("");
- if(rp){const n=dayNo(rp),B=PLANS[rp],T=get(rp).ticks||{};$("rt").textContent=B.name;$("rs").textContent=`${B.r.filter((_,i)=>T[i+1]).length} of ${B.r.length} days read`;
-  $("rl").innerHTML=B.r.map((x,i)=>`<div class="s ${T[i+1]?"done":""}"><button class="op" role="checkbox" aria-checked="${!!T[i+1]}" data-b="l${i+1}" data-p="${rp}" data-d="${i+1}" style="display:flex;gap:14px;align-items:center" ${ready?"":"disabled"}><span class="ck" style="flex:none"><i>${T[i+1]?"✓":""}</i></span><span>${esc(x)}<small>Day ${i+1} · ${short(i+1,rp)}${i+1==n?" · Today":""}</small></span></button></div>`).join("")}
+  // at their own pace nobody is late: today's part stays until tomorrow, then comes the next one not ticked
+  const now=own(id)?R.findLastIndex?.((_,i)=>T[i+1]===day())+1||0:0,k=own(id)?now||first:n>=1&&n<=N?n:first||N,late=own(id)?0:R.filter((_,i)=>i+1<k&&!T[i+1]).length;
+  return `<div class="s ${T[k]?"done":""}"><button class="ck" data-b="${id}T${k}" data-p="${id}" data-d="${k}" role="checkbox" aria-checked="${!!T[k]}" aria-label="Read: ${esc(R[k-1])}" ${ready?"":"disabled"}><i>${T[k]?"✓":""}</i></button><button class="op" data-b="${id}all" data-all="${id}">${esc(R[k-1])}<small>${esc(nm(id))} · ${far(id)}${n<1?" · starts "+short(1,id):""}</small></button><span class="do"><a target="_blank" rel="noopener" aria-label="Read ${esc(R[k-1])}" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(R[k-1].replace(/–/g,"-"))}&version=KJV">Read</a><button data-b="${id}aud" data-aud="${id}" data-d="${k}" aria-label="Listen to ${esc(R[k-1])}">Listen</button></span></div>`+
+  (late?`<button class="late" data-b="${id}late" data-all="${id}">${late} earlier ${late==1?"day":"days"} not ticked. Catch up</button>`:now?`<button class="late" data-b="${id}late" data-all="${id}">Want to read more today? See the next part</button>`:"")}).join("");
+ if(rp){const n=dayNo(rp),R=rd(rp),T=get(rp).ticks||{},had=unpack(pace(rp)?.had).size;$("rt").textContent=nm(rp);$("rs").textContent=far(rp)+" read"+(had?`, ${had} of them before you changed the plan`:"");
+  $("rl").innerHTML=R.map((x,i)=>`<div class="s ${T[i+1]?"done":""}"><button class="op" role="checkbox" aria-checked="${!!T[i+1]}" data-b="l${i+1}" data-p="${rp}" data-d="${i+1}" style="display:flex;gap:14px;align-items:center" ${ready?"":"disabled"}><span class="ck" style="flex:none"><i>${T[i+1]?"✓":""}</i></span><span>${esc(x)}<small>${own(rp)?"Part "+(i+1):`Day ${i+1} · ${short(i+1,rp)}${i+1==n?" · Today":""}`}</small></span></button></div>`).join("")}
  if(act)[...document.querySelectorAll("[data-b]")].find(e=>e.dataset.b===act)?.focus({preventScroll:true})}
 const bclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.all){rp=b.dataset.all;drawB();$("rdl").showModal();$("rl").children[Math.max(0,firstGap(rp)-1)]?.scrollIntoView({block:"center"});return}
  if(b.dataset.aud){hear(b.dataset.aud,+b.dataset.d);return}
@@ -118,7 +134,7 @@ function queue(r){const q=[];for(const{n,c}of chapters(r)){const[item,F]=AUD[n]|
   if(l&&l.file===f[0]){l.ch.push({n,c,t:f[3][i]});l.to=end;l.last=i+1==f[3].length}else q.push({file:f[0],src:`https://archive.org/download/${item}/${f[0]}`,from:Math.max(0,f[3][i]-30),to:end,last:i+1==f[3].length,ch:[{n,c,t:Math.max(0,f[3][i]-30)}]})}return q}
 const keep=()=>{try{return JSON.parse(localStorage.getItem("listen-"+au.id))||{}}catch(e){return{}}},same=()=>pq&&au&&pq.id===au.id&&pq.key===au.key;
 const nowCh=()=>{const s=pq.q[pq.i],t=want??A.currentTime;return s.ch.findLast?s.ch.findLast(c=>t>=c.t)||s.ch[0]:[...s.ch].reverse().find(c=>t>=c.t)||s.ch[0]};
-function hear(id,d){const r=PLANS[id].r[d-1];au={id,d,r,key:start(id)+"|"+d,q:queue(r)};$("aue").textContent="";
+function hear(id,d){const r=rd(id)[d-1];au={id,d,r,key:start(id)+"|"+d+(pace(id)?"|"+r:""),q:queue(r)};$("aue").textContent="";
  if(!same()&&!(pq&&!A.paused)){const k=keep();pq={...au,i:0};want=au.q[0]?.from??0;if(k.key===au.key&&au.q[k.i]){pq.i=k.i;want=k.t}pq.fresh=true}
  drawA();$("audl").showModal()}
 function load(i,t){pq.i=i;pq.fresh=false;pq.over=false;want=t;const s=pq.q[i];if(A.dataset.src!==s.src||A.error){A.dataset.src=s.src;A.src=s.src}else if(A.readyState>0){A.currentTime=want;want=null}
@@ -156,12 +172,12 @@ $("aud").onclick=()=>{const{id,d}=au,T=get(id).ticks||{},was=T[d];save(id,{ticks
 let back=null,backT;const offer=(t,f)=>{back={t,f};clearTimeout(backT);backT=setTimeout(()=>{back=null;note()},30000);note();scrollTo(0,0)};
 async function after(what,id){if(!ready)return;const P=get("_plan"),show={_nt:shown("_nt"),_bible:shown("_bible")};
  if(what=="hide"){if(await save("_plan",{show:{...show,[id]:false}}))offer(`${BOOK[id]} plan hidden. You can bring it back under More.`,()=>save("_plan",{show}));return}
- if(what=="bible"){const o=get(id).start||"";if(!Object.values(get(id).ticks||{}).some(Boolean)&&!await save(id,{start:day()}))return;
+ if(what=="bible"){const o=get(id).start||"";if(!readSet(id).size&&!await save(id,{start:day()}))return;
   if(await save("_plan",{show:{...show,[id]:true}}))offer("Whole Bible plan started.",async()=>{await save("_plan",{show});save(id,{start:o})});return}
- const{ticks,start:s="",fin=[]}=get(id),e=ended(id),now=e!==day();
- if(await save(id,{ticks:Object.fromEntries(Object.keys(ticks).map(k=>[k,""])),start:now?day():day(ago(-1)),fin:[...fin,e]}))offer(`${BOOK[id]} starts again ${now?"today":"tomorrow"}.`,()=>save(id,{ticks,start:s,fin}))}
+ const{ticks,start:s="",fin=[],pace:pc=null}=get(id),e=ended(id),now=e!==day();
+ if(await save(id,{ticks:Object.fromEntries(Object.keys(ticks).map(k=>[k,""])),start:now?day():day(ago(-1)),fin:[...fin,e],pace:pc&&pc.k!=USUAL[id]?{...pc,had:""}:null}))offer(`${BOOK[id]} starts again ${now?"today":"tomorrow"}.`,()=>save(id,{ticks,start:s,fin,pace:pc}))}
 // plans with unticked earlier days; moving one makes its first unticked day fall on today
-function behind(){const o=[];for(const id in PLANS){const f=firstGap(id),N=PLANS[id].r.length;if(N&&shown(id)&&f&&dayNo(id)>f)o.push({id,name:PLANS[id].name,f,N})}
+function behind(){const o=[];for(const id in PLANS){const f=firstGap(id),N=rd(id).length;if(N&&shown(id)&&!own(id)&&f&&dayNo(id)>f)o.push({id,name:nm(id),f,N})}
  if(plan().k=="pdf"){const f=Math.min(...BASE.filter(s=>s.d&&!get(s.id).done).map(s=>s.d));if(f<dayNo())o.push({id:"_plan",name:"Sermon plan",f,N:LAST})}
  return o.map(x=>({...x,days:dayNo(x.id)-x.f,to:day(ago(x.f-1)),end:day(ago(x.f-x.N))}))}
 $("carry").onclick=()=>{$("cl").innerHTML=behind().map(x=>`<label class="check"><input type="checkbox" checked data-c="${x.id}"><span>${esc(x.name)}<small>${x.days} ${x.days==1?"day":"days"} behind. Would now finish on ${esc(fmt(x.end))}.</small></span></label>`).join("");$("ce").textContent="";$("cdl").showModal()};
@@ -196,10 +212,21 @@ $("psv").onclick=async()=>{const id=cur,x=all().find(z=>z.id===id),d=get(id),h=+
  const ok=await save(id,{at:v,log:{...d.log,[k]:Math.max(0,(d.log?.[k]||0)+v-old)}});
  if(!ok){say2("Not saved. Try again.");return}if(cur===id)pl=false;say2(v?`Saved. You will carry on from ${hm(v)}.`:"Place cleared.");if(v&&get("_plan").next!==id)save("_plan",{next:id})};
 const form=()=>({k:$("pk").value,n:$("pk").value=="pdf"?1:Math.round(+$("pn").value),start:$("pf").value||day()}),okn=f=>f.k=="pdf"||f.n>=1&&f.n<=({day:20,week:100,min:600})[f.k];
-const peek=()=>{const f=form();$("pnw").hidden=f.k=="pdf";const F=okn(f)&&finish(f.start===base()?{...f,start:""}:f,all());$("pv").textContent=F?`You would finish around ${F.d.toLocaleDateString(undefined,{month:"long",year:"numeric"})}.`:""};
+const want2=id=>{const k=$("k"+id).value,n=k=="own"?Math.round(+$("n"+id).value):0;return{k,n,ok:k!="own"||n>=1&&n<=50}},paceNew=id=>{const P=pace(id),w=want2(id);return w.k!=(P?.k||USUAL[id])||w.k=="own"&&w.n!=P.n};
+const peekB=id=>{$("b"+id).hidden=!$("s"+id).checked;const w=want2(id);$("w"+id).hidden=w.k!="own";if(!whole(id).length)return;if(!w.ok){$("v"+id).textContent="Choose 1 to 50 chapters a day.";return}
+ const got=readSet(id),all=whole(id).length,end=got.size==all,changed=paceNew(id),had=end?"":pack(got),left=end&&changed?all:all-got.size;
+ if(!left){$("v"+id).textContent="You have finished this. Choose another pace to read it again.";return}
+ if(!changed){$("v"+id).textContent=got.size?`${got.size} of ${all} chapters read.`:"";return}
+ const D=share(id,{...w,had}).length,x=left/D,a=$("pf").value,from=a>day()?a:day(),per=w.k=="own"?"":x<1.1?"About 1 chapter a day. ":`About ${Math.round(x)} chapters a day. `;
+ $("v"+id).textContent=(end?"This starts a new reading. ":got.size?`Your ${got.size} chapters stay read, and the other ${left} are shared out again. `:"")+per+`You would finish around ${dateOf(D,from).toLocaleDateString(undefined,{month:"long",year:"numeric"})}.`};
+for(const id in PLANS){$("k"+id).innerHTML=Object.keys(PACE[id]).map(k=>`<option value="${k}">Finish in ${SPAN[k]}</option>`).join("")+'<option value="own">My own pace: chapters a day</option>';$("k"+id).onchange=$("n"+id).oninput=$("s"+id).onchange=()=>peekB(id)}
+const peek=()=>{const f=form();for(const id in PLANS)peekB(id);$("pnw").hidden=f.k=="pdf";const F=okn(f)&&finish(f.start===base()?{...f,start:""}:f,all());$("pv").textContent=F?`You would finish around ${F.d.toLocaleDateString(undefined,{month:"long",year:"numeric"})}.`:""};
 $("pn").oninput=$("pk").onchange=$("pf").onchange=peek;
-$("pedit").onclick=()=>{const P=plan(),isNew=!get("_plan").start;$("pn").value=P.n;$("pk").value=P.k;$("pf").value=base();for(const k in PLANS)$("s"+k).checked=get("_plan").show?.[k]!==false;$("hello").hidden=$("old2").hidden=!isNew;$("iosn").hidden=!(isNew&&ios&&!standalone);$("pe").textContent="";$("pgo").disabled=!ready;peek();$("pdl").showModal()};$("px").onclick=()=>$("pdl").close();
-$("pgo").onclick=async()=>{const f=form();if(!okn(f)){$("pe").textContent="Choose up to 20 sermons a day, 100 a week or 600 minutes a day.";return}const P=get("_plan"),same=P.k===f.k&&P.n===f.n&&P.from,moved=P.start&&P.start!==f.start;if(moved)for(const id in PLANS)if(get(id).start&&!await save(id,{start:""})){$("pe").textContent="Not saved. Try again.";return}
+$("pedit").onclick=()=>{const P=plan(),isNew=!get("_plan").start;$("pn").value=P.n;$("pk").value=P.k;$("pf").value=base();for(const k in PLANS){$("s"+k).checked=shown(k);$("k"+k).value=pace(k)?.k||USUAL[k];$("n"+k).value=pace(k)?.n||(k=="_nt"?2:3)}$("hello").hidden=$("old2").hidden=!isNew;$("iosn").hidden=!(isNew&&ios&&!standalone);$("pe").textContent="";$("pgo").disabled=!ready;peek();$("pdl").showModal()};$("px").onclick=()=>$("pdl").close();
+$("pgo").onclick=async()=>{const f=form();if(!okn(f)){$("pe").textContent="Choose up to 20 sermons a day, 100 a week or 600 minutes a day.";return}const P=get("_plan"),same=P.k===f.k&&P.n===f.n&&P.from,moved=P.start&&P.start!==f.start;if(Object.keys(PLANS).some(id=>$("s"+id).checked&&!want2(id).ok)){$("pe").textContent="Choose 1 to 50 chapters a day.";return}
+ for(const id in PLANS)if($("s"+id).checked&&paceNew(id)){const{k,n}=want2(id),got=readSet(id),end=got.size==whole(id).length,had=end?"":pack(got),x={pace:k==USUAL[id]&&!had?null:{k,n,had},ticks:Object.fromEntries(Object.keys(get(id).ticks||{}).map(t=>[t,""])),start:moved||!P.start||f.start>day()?"":day()};
+  if(end)x.fin=[...(get(id).fin||[]),ended(id)];if(!await save(id,x)){$("pe").textContent="Not saved. Try again.";return}}
+ if(moved)for(const id in PLANS)if(get(id).start&&!await save(id,{start:""})){$("pe").textContent="Not saved. Try again.";return}
  if(await save("_plan",{...f,...(moved?{sstart:""}:{}),from:same?P.from:day(),show:{_nt:$("s_nt").checked,_bible:$("s_bible").checked}}))$("pdl").close();else $("pe").textContent="Not saved. Try again."};
 // backup
 const DATE=/^\d{4}-\d\d-\d\d$/,KEY=/^(\d\d-\d{4}[A-Z]?|_plan|_nt|_bible)$/;
@@ -211,18 +238,22 @@ $("bread").onclick=()=>{const x=all().filter(s=>FLD.some(k=>get(s.id)[k]?.trim()
  give("my-sermon-summaries-"+day()+".txt",x.map(s=>{const d=get(s.id);return s.t+"\n"+[s.id,nice(s.id),d.done?"Listened "+fmt(d.done):""].filter(Boolean).join(" · ")+"\n"+FLD.filter(k=>d[k]?.trim()).map(k=>"\n"+document.querySelector(`label[for=${k}]`).textContent+"\n"+d[k].trim()+"\n").join("")}).join("\n----------------------------------------\n\n"))};
 function clean(id,d){const o={},str=(k,n)=>{if(typeof d[k]=="string"&&d[k].trim())o[k]=d[k].slice(0,n)};if(!d||typeof d!="object")return o;
  if(id=="_plan"){if(KEY.test(d.next))o.next=d.next;if(DATE.test(d.start))o.start=d.start;if(DATE.test(d.sstart))o.sstart=d.sstart;if(d.show)o.show={_nt:d.show._nt!==false,_bible:d.show._bible!==false};if(["pdf","day","week","min"].includes(d.k)&&d.n>=1&&d.n<=600){o.k=d.k;o.n=Math.round(d.n);if(DATE.test(d.from))o.from=d.from}return o}
- if(PLANS[id]){const l=Object.entries(d.ticks||{}).filter(([k,v])=>+k>=1&&+k<=PLANS[id].r.length&&DATE.test(v));if(l.length)o.ticks=Object.fromEntries(l);if(DATE.test(d.start))o.start=d.start;const f=Array.isArray(d.fin)?d.fin.filter(x=>DATE.test(x)):[];if(f.length)o.fin=f;return o}
+ if(PLANS[id]){const l=Object.entries(d.ticks||{}).filter(([k,v])=>+k>=1&&+k<=(d.pace?1189:PLANS[id].r.length)&&DATE.test(v));if(l.length)o.ticks=Object.fromEntries(l);if(DATE.test(d.start))o.start=d.start;const f=Array.isArray(d.fin)?d.fin.filter(x=>DATE.test(x)):[];if(f.length)o.fin=f;const P=d.pace;if(P&&(PACE[id][P.k]||P.k=="own"&&P.n>=1&&P.n<=50)&&/^[\d,-]{0,6000}$/.test(P.had||""))o.pace={k:P.k,n:Math.round(P.n)||0,had:P.had||""};return o}
  for(const k of FLD)str(k,40000);str("title",200);if(DATE.test(d.done))o.done=d.done;if(d.at>0&&d.at<=900)o.at=Math.round(d.at);
  if(d.log&&typeof d.log=="object"){const l=Object.entries(d.log).filter(([k,v])=>DATE.test(k)&&v>=0&&v<=900);if(l.length)o.log=Object.fromEntries(l)}
  const m=d.sum;if(m&&typeof m.overview=="string"){const a=v=>Array.isArray(v)?v.filter(z=>typeof z=="string"):[];o.sum={overview:m.overview,points:a(m.points),scriptures:a(m.scriptures),quotes:a(m.quotes),questions:a(m.questions),from:m.from=="notes"?"notes":"text"}}return o}
 $("bput").onclick=()=>$("bfile").click();
 $("bfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!ready)return;location.hash="more";let J;try{J=JSON.parse(await f.text());if(J.app!=="daily-sermon-listener"||!J.items)throw 0}catch(x){$("bst").textContent="That is not a backup from this app. Choose a file named sermon-backup.";return}
  // the first version of this app had one fixed start date; its backups do not name it
- J.items._plan={start:"2027-01-01",...J.items._plan};const fresh=![...my].some(([id,d])=>d.done||d.at||PLANS[id]&&(d.fin?.length||Object.values(d.ticks||{}).some(Boolean)));
+ J.items._plan={start:"2027-01-01",...J.items._plan};const fresh=![...my].some(([id,d])=>d.done||d.at||PLANS[id]&&(d.fin?.length||d.pace?.had||Object.values(d.ticks||{}).some(Boolean)));
  const todo=[];for(const[id,d]of Object.entries(J.items)){if(!KEY.test(id))continue;const have=id=="_plan"&&fresh?{}:get(id),c=clean(id,d),n={};
   // moved dates only make sense with the start date and the reading they belong to
   if(id=="_plan"&&have.start)delete c.sstart;
-  if(PLANS[id]){const a=c.fin?.length||0,b=have.fin?.length||0;if(a<b)continue;if(a>b){const t=Object.fromEntries(Object.keys(have.ticks||{}).map(k=>[k,""]));todo.push([id,{start:"",...c,ticks:{...t,...c.ticks}}]);continue}delete c.fin;if(Object.values(have.ticks||{}).some(Boolean))delete c.start}
+  if(PLANS[id]){const a=c.fin?.length||0,b=have.fin?.length||0;if(a<b)continue;const was=readSet(id);if(!Object.keys(c).length)continue;
+   if(a>b||!was.size){const t=Object.fromEntries(Object.keys(have.ticks||{}).map(k=>[k,""]));todo.push([id,{start:"",pace:null,...c,ticks:{...t,...c.ticks}}]);continue}
+   delete c.fin;delete c.start;
+   // two different paces: tick here every day whose chapters the backup has read
+   if(JSON.stringify(c.pace||null)!==JSON.stringify(have.pace||null)){const mine=my.get(id);my.set(id,c);const theirs=readSet(id);my.set(id,mine);c.ticks=Object.fromEntries(days(id).flatMap((x,i)=>x.every(z=>theirs.has(z))?[[i+1,day()]]:[]))}delete c.pace}
   if(c.log&&have.at)delete c.log,delete c.at;if(c.ticks){const t={...c.ticks};for(const k in have.ticks||{})if(have.ticks[k])t[k]=have.ticks[k];if(Object.keys(t).some(k=>!have.ticks?.[k]))n.ticks=t;delete c.ticks}
   for(const k in c)if(have[k]==null||have[k]==="")n[k]=c[k];if(Object.keys(n).length)todo.push([id,n])}
  if(!todo.length){$("bst").textContent="Everything in that backup is already here.";return}
@@ -272,7 +303,7 @@ let seen=day();setInterval(()=>{if(day()!==seen){seen=day();draw()}},60000);
 
 // sharing: a plain message the person can edit; it never holds summaries or notes
 function message(){const L=all(),td=day(),n=dayNo(),D=L.filter(s=>get(s.id).done),now=D.filter(s=>get(s.id).done===td),part=L.filter(s=>!get(s.id).done&&get(s.id).log?.[td]>0),
-  read=Object.keys(PLANS).flatMap(id=>PLANS[id].r.filter((_,i)=>get(id).ticks?.[i+1]===td)),k=+$("f2").textContent||0,o=[];
+  read=Object.keys(PLANS).flatMap(id=>rd(id).filter((_,i)=>get(id).ticks?.[i+1]===td)),k=+$("f2").textContent||0,o=[];
  o.push(plan().k=="pdf"&&n>=1&&n<=LAST?`My sermon listening, day ${n}`:"My sermon listening");
  if(now.length)o.push("Heard today: "+now.map(s=>s.t).join("; "));
  if(part.length)o.push("Listening to: "+part.map(s=>`${s.t} (${hm(get(s.id).at||0)} so far)`).join("; "));
@@ -286,7 +317,7 @@ $("sgo").onclick=async()=>{try{await navigator.share({text:$("smsg").value});$("
 $("scopy").onclick=async()=>{try{await navigator.clipboard.writeText($("smsg").value);$("sst").textContent="Copied. Paste it into any chat."}catch(e){$("smsg").select();$("sst").textContent="Press and hold the message to copy it."}};
 // installing, updates and the backup reminder share one bar under the header
 // NEWS is shown once after an update; change the id and the words together when there is something to tell people
-const NEWS={id:"2027-01-01-auto",t:"The app has been updated. From now on it updates itself, so you do not need to tap anything."};
+const NEWS={id:"2027-01-01-pace",t:"New: read the Bible at your own pace. Tap More, then Change my plans. The app now also updates itself."};
 const told=()=>{try{return localStorage.getItem("news")===NEWS.id}catch(e){return true}},tell=()=>{try{localStorage.setItem("news",NEWS.id)}catch(e){}};
 // a new version goes in by itself when nobody is in the middle of something: just after opening, or when the app is put away
 let touched=false;const began=Date.now();for(const k of["pointerdown","keydown"])addEventListener(k,()=>{touched=true},{capture:true,once:true});
