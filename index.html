@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="2027-01-01-15"><head><meta charset="utf-8">
+<html lang="en" data-v="2027-01-01-16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https://archive.org https://*.archive.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Daily Sermon Listener</title>
@@ -24,6 +24,7 @@
 <section><h2>Progress by series</h2><div class="bars" id="bars"></div></section></main></div>
 <div class="v" id="v-more" hidden><header class="cover"><div class="in"><h1>More</h1></div></header><main class="in view">
 <section><h2>My plans</h2><p style="margin:8px 0 14px">Choose what you follow, your start date and your pace.</p><button class="go" id="pedit">Change my plans</button></section>
+<section><h2>Read together</h2><p style="margin:8px 0 14px" id="gnow"></p><div class="row"><button class="go" id="gshare">Share the group link</button><button class="go" id="gmake">Make a group link</button><button id="gjoin">Join with a link</button><button id="gleave">Leave the group</button></div><p class="hint" id="gst" role="status" style="margin-top:10px"></p></section>
 <section><h2>My notebook</h2><p style="margin:8px 0 14px">All your sermon summaries on one page, to read, print or save.</p><button class="go" id="nbopen">Open my notebook</button></section>
 <section><h2>Size of the writing</h2><p style="margin:8px 0 14px">Choose what is easy for you to read.</p><select id="size" aria-label="Size of the writing" style="max-width:260px"><option value="1">Normal</option><option value="1.2">Bigger</option><option value="1.4">Biggest</option></select></section>
 <section><h2>Daily reminder</h2><p style="margin:8px 0 14px">Your phone's calendar can remind you every day. Choose a time, then add it. Before you save, check that it repeats every day and that its alert is on.</p>
@@ -74,6 +75,18 @@
 <div id="aul"></div><div class="row"><button class="go" id="aud">Tick this reading</button></div><p class="hint">Needs internet, about half a megabyte a minute. Some recordings hold several chapters, so you may hear the end of the chapter before. Read by LibriVox volunteers and free for everyone.</p></div></dialog>
 <dialog id="cdl" aria-labelledby="ct"><div class="dh"><h3 id="ct">Carry on from today</h3><button id="cx">Close</button></div><div class="db"><p>Missed some days? That is all right. This moves your plan forward so that the next part you have not ticked becomes today's. You skip nothing, and all your ticks and notes stay.</p><div id="cl"></div><div class="row"><button class="go" id="cgo">Move my plans</button><span class="hint" id="ce" role="status"></span></div></div></dialog>
 <dialog id="rdl" aria-labelledby="rt"><div class="dh"><div><h3 id="rt"></h3><p id="rs"></p></div><button id="rx">Close</button></div><div class="db" id="rl" style="gap:0"></div></dialog>
+<dialog id="gdl" aria-labelledby="gt"><div class="dh"><h3 id="gt">Make a group link</h3><button id="gx">Close</button></div><div class="db">
+<p>Everyone who opens your link gets the same plan and reads the same part each day. Nobody can see another person's ticks or notes.</p>
+<div><label for="gname">Name of the group</label><input id="gname" maxlength="40" placeholder="Our youths" autocomplete="off"></div><div><label for="gfrom">First day</label><input id="gfrom" type="date"></div>
+<div><label class="check"><input id="g_nt" type="checkbox" checked>New Testament</label><div id="gb_nt"><select id="gk_nt" aria-label="New Testament: how fast"></select><div id="gw_nt" style="margin-top:10px"><label for="gn_nt">Chapters a day</label><input id="gn_nt" type="number" inputmode="numeric" min="1" max="50" value="2"></div></div></div>
+<div><label class="check"><input id="g_bible" type="checkbox">Whole Bible</label><div id="gb_bible"><select id="gk_bible" aria-label="Whole Bible: how fast"></select><div id="gw_bible" style="margin-top:10px"><label for="gn_bible">Chapters a day</label><input id="gn_bible" type="number" inputmode="numeric" min="1" max="50" value="3"></div></div></div>
+<label class="check"><input id="gserm" type="checkbox"><span>The sermon plan, day by day<small>1,205 sermons in about 2 years</small></span></label>
+<p id="gv" role="status"></p><div class="row"><button class="go" id="ggo">Make the link</button></div></div></dialog>
+<dialog id="jdl" aria-labelledby="jt"><div class="dh"><h3 id="jt">Read together</h3><button id="jx">Close</button></div><div class="db">
+<div id="jask"><label for="jin">Paste the group link here</label><input id="jin" autocomplete="off" autocapitalize="off"><div class="row" style="margin-top:10px"><button class="go" id="jopen">Open the link</button></div></div>
+<div id="jios"><p><b>On iPhone or iPad, join inside the Home Screen app,</b> because it keeps its own separate progress. Copy the link here first. If you do not have the app yet, tap Share in Safari, then Add to Home Screen. Then open the app, tap More, then Join with a link, and paste it.</p><div class="row" style="margin-top:10px"><button id="jcopy">Copy the link</button></div></div>
+<div id="jwhat"></div><label class="check" id="jkeep"><input id="jhave" type="checkbox"><span>Tick what I have already read<small>Leave this empty to read it all again with the group</small></span></label>
+<div class="row"><button class="go" id="jgo">Join this group</button></div><p class="hint" id="jst" role="status"></p></div></dialog>
 <dialog id="mdl" aria-labelledby="mt"><div class="dh"><div><h3 id="mt">Verse to memorise</h3><p id="ms"></p></div><button id="mx">Close</button></div><div class="db">
 <div><p id="mv"></p><p id="mr"></p></div><p class="hint" id="mh" role="status"></p>
 <div class="row"><button id="mless">Hide fewer</button><button id="mmore">Hide more</button><button class="go" id="mknow">I know it</button></div>
