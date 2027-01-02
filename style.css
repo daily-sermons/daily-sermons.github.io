@@ -84,3 +84,4 @@ nav a[aria-current]{color:var(--act);font-weight:700}
 @media(max-width:480px){.place{grid-template-columns:1fr 1fr}.place button{grid-column:1/-1}}
 @media(min-width:620px){.art .bible{width:520px;margin-left:auto}.art:not(.turn)::after{background:linear-gradient(90deg,#1f1d1c calc(100% - 520px),#1f1d1c00 calc(100% - 300px))}}
 @media(min-width:900px){#mini{left:190px;bottom:0}body{padding:0 0 0 190px}nav{top:0;right:auto;width:190px;border-top:0;border-right:1.5px solid var(--line);align-content:start;grid-template-columns:1fr;gap:6px;padding:26px 12px}nav a{display:flex;gap:12px;align-items:center;font-size:calc(18px*var(--z,1));padding:10px 12px}nav svg{margin:0}.days{grid-template-columns:repeat(14,1fr)}.days div{font-size:calc(13px*var(--z,1))}}
+#rl .op span{min-width:0;overflow-wrap:anywhere}

@@ -1,5 +1,5 @@
 // Keeps the app working without internet. Change VERSION whenever any file below changes.
-const VERSION = "2027-01-01-16";
+const VERSION = "2027-01-02-17";
 const FILES = ["./", "index.html", "app.js", "store.js", "style.css", "sermons.json", "bible.json", "audio.json", "verses.json", "manifest.webmanifest",
   "fonts/newsreader-latin-wght-normal.woff2", "fonts/newsreader-latin-ext-wght-normal.woff2", "images/bible.jpg", "images/jesus.jpg", "images/branham.jpg", "images/cloud.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 const NAME = "sermons-" + VERSION;

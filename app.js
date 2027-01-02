@@ -1,7 +1,7 @@
 {
 // An update can arrive while the page is opening, which would join an old page to this newer script.
 // The page carries the same version; when they differ, open once more so that both are new.
-const V="2027-01-01-16";let again=false;
+const V="2027-01-02-17";let again=false;
 if(document.documentElement.dataset.v!==V){try{again=sessionStorage.getItem("again")!==V;sessionStorage.setItem("again",V)}catch(e){}}
 if(again){location.reload();throw new Error("opening the new version")}
 const DAN=["61-0730M","61-0730E","61-0806"],AGES=["60-1204M","60-1204E","60-1205","60-1206","60-1207","60-1208","60-1209","60-1210","60-1211E"],SEALS=["63-0317M","63-0317E","63-0318","63-0319","63-0320","63-0321","63-0322","63-0323","63-0324M","63-0324E"];
@@ -120,15 +120,17 @@ function draw(){
  if(act)[...document.querySelectorAll("[data-k]")].find(e=>e.dataset.k===act)?.focus({preventScroll:true});
  if(cur)head();note();
 }
+// Read and Listen, for one day's reading
+const both=(id,d,r,b)=>`<span class="do"><a target="_blank" rel="noopener" aria-label="Read ${esc(r)}" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace(/–/g,"-"))}&version=KJV">Read</a><button data-b="${b}" data-aud="${id}" data-d="${d}" aria-label="Listen to ${esc(r)}">Listen</button></span>`;
 function drawB(){const act=document.activeElement?.dataset?.b;
  $("rd").innerHTML=Object.entries(PLANS).filter(([id])=>shown(id)).map(([id])=>{const R=rd(id),N=R.length,T=get(id).ticks||{},first=firstGap(id),n=dayNo(id);if(!N)return"";
   if(!first){const x=(get(id).fin||[]).length+1;return `<div class="fin"><h3>Well done!</h3><p>You have read the whole ${BOOK[id]}${x>1?` ${x} times`:""}. Finished on ${esc(fmt(ended(id)))}.</p><div class="row"><button class="go" data-b="${id}again" data-fin="again" data-p="${id}">Read it again</button>${id=="_nt"&&!shown("_bible")?`<button data-b="ntb" data-fin="bible" data-p="_bible">Start the whole Bible</button>`:""}<button data-b="${id}hide" data-fin="hide" data-p="${id}">Hide this plan</button><button data-b="${id}all" data-all="${id}">See all days</button></div></div>`}
   // at their own pace nobody is late: today's part stays until tomorrow, then comes the next one not ticked
   const now=own(id)?R.findLastIndex?.((_,i)=>T[i+1]===day())+1||0:0,k=own(id)?now||first:n>=1&&n<=N?n:first||N,late=own(id)?0:R.filter((_,i)=>i+1<k&&!T[i+1]).length;
-  return `<div class="s ${T[k]?"done":""}"><button class="ck" data-b="${id}T${k}" data-p="${id}" data-d="${k}" role="checkbox" aria-checked="${!!T[k]}" aria-label="Read: ${esc(R[k-1])}" ${ready?"":"disabled"}><i>${T[k]?"✓":""}</i></button><button class="op" data-b="${id}all" data-all="${id}">${esc(R[k-1])}<small>${esc(nm(id))}${grp(id)?" · with "+esc(grp(id).n):""} · ${far(id)}${n<1?" · starts "+short(1,id):""}</small></button><span class="do"><a target="_blank" rel="noopener" aria-label="Read ${esc(R[k-1])}" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(R[k-1].replace(/–/g,"-"))}&version=KJV">Read</a><button data-b="${id}aud" data-aud="${id}" data-d="${k}" aria-label="Listen to ${esc(R[k-1])}">Listen</button></span></div>`+
+  return `<div class="s ${T[k]?"done":""}"><button class="ck" data-b="${id}T${k}" data-p="${id}" data-d="${k}" role="checkbox" aria-checked="${!!T[k]}" aria-label="Read: ${esc(R[k-1])}" ${ready?"":"disabled"}><i>${T[k]?"✓":""}</i></button><button class="op" data-b="${id}all" data-all="${id}">${esc(R[k-1])}<small>${esc(nm(id))}${grp(id)?" · with "+esc(grp(id).n):""} · ${far(id)}${n<1?" · starts "+short(1,id):""}</small></button>${both(id,k,R[k-1],id+"aud")}</div>`+
   (late?`<button class="late" data-b="${id}late" data-all="${id}">${late} earlier ${late==1?"day":"days"} not ticked. Catch up</button>`:now?`<button class="late" data-b="${id}late" data-all="${id}">Want to read more today? See the next part</button>`:"")}).join("");
  if(rp){const n=dayNo(rp),R=rd(rp),T=get(rp).ticks||{},had=unpack(pace(rp)?.had).size;$("rt").textContent=nm(rp);$("rs").textContent=far(rp)+" read"+(had?`, ${had} of them before you changed the plan`:"");
-  $("rl").innerHTML=R.map((x,i)=>`<div class="s ${T[i+1]?"done":""}"><button class="op" role="checkbox" aria-checked="${!!T[i+1]}" data-b="l${i+1}" data-p="${rp}" data-d="${i+1}" style="display:flex;gap:14px;align-items:center" ${ready?"":"disabled"}><span class="ck" style="flex:none"><i>${T[i+1]?"✓":""}</i></span><span>${esc(x)}<small>${own(rp)?"Part "+(i+1):`Day ${i+1} · ${short(i+1,rp)}${i+1==n?" · Today":""}`}</small></span></button></div>`).join("")}
+  $("rl").innerHTML=R.map((x,i)=>`<div class="s ${T[i+1]?"done":""}"><button class="op" role="checkbox" aria-checked="${!!T[i+1]}" data-b="l${i+1}" data-p="${rp}" data-d="${i+1}" style="display:flex;gap:14px;align-items:center" ${ready?"":"disabled"}><span class="ck" style="flex:none"><i>${T[i+1]?"✓":""}</i></span><span>${esc(x)}<small>${own(rp)?"Part "+(i+1):`Day ${i+1} · ${short(i+1,rp)}${i+1==n?" · Today":""}`}</small></span></button>${both(rp,i+1,x,"h"+(i+1))}</div>`).join("")}
  if(act)[...document.querySelectorAll("[data-b]")].find(e=>e.dataset.b===act)?.focus({preventScroll:true})}
 const bclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.all){rp=b.dataset.all;drawB();$("rdl").showModal();$("rl").children[Math.max(0,firstGap(rp)-1)]?.scrollIntoView({block:"center"});return}
  if(b.dataset.aud){hear(b.dataset.aud,+b.dataset.d);return}
@@ -451,7 +453,7 @@ $("sgo").onclick=async()=>{try{await navigator.share({text:$("smsg").value});$("
 $("scopy").onclick=async()=>{try{await navigator.clipboard.writeText($("smsg").value);$("sst").textContent="Copied. Paste it into any chat."}catch(e){$("smsg").select();$("sst").textContent="Press and hold the message to copy it."}};
 // installing, updates and the backup reminder share one bar under the header
 // NEWS is shown once after an update; change the id and the words together when there is something to tell people
-const NEWS={id:"2027-01-01-group",t:"New: read together. Under More, make one link that puts your whole group on the same plan."};
+const NEWS={id:"2027-01-02-catchup",t:"New: when you catch up on your Bible reading, every day now has Read and Listen."};
 const told=()=>{try{return localStorage.getItem("news")===NEWS.id}catch(e){return true}},tell=()=>{try{localStorage.setItem("news",NEWS.id)}catch(e){}};
 // a new version goes in by itself when nobody is in the middle of something: just after opening, or when the app is put away
 let touched=false;const began=Date.now();for(const k of["pointerdown","keydown"])addEventListener(k,()=>{touched=true},{capture:true,once:true});
